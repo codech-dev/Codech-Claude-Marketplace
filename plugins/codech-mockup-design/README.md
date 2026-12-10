@@ -15,7 +15,7 @@ The showcase is the primary deliverable. Open it in any browser and scroll throu
 
 | Phase | What happens |
 |---|---|
-| **1. Gather intelligence** | Query product type, audience, competitors, emotional register. Integrates with `ui-ux-pro-max` skill for data-driven design decisions. |
+| **1. Gather intelligence** | Query product type, audience, competitors, emotional register. Uses the taste skill (`design-taste-frontend`) for the Design Read, dials and design-system choice. |
 | **2. Write design system** | Create a markdown doc with 8 required sections: philosophy, colors, typography, spacing, radius/shadows, motion, component patterns, accessibility. |
 | **3. Build showcase HTML** | Generate a self-contained HTML file with Tailwind CDN, Google Fonts, CSS custom properties, scroll-reveal animations, full-page screen mockups, and a fullscreen overlay viewer on every mockup. |
 | **3.5. Mobile mockup** | Build a 390px phone frame section showing the same content adapted to mobile layout — single column, hamburger menu, touch-friendly buttons, stacked sections. |
@@ -112,8 +112,8 @@ git clone https://github.com/codech-dev/codech-mockup-design.git
 
 ### Required
 
-- **`ui-ux-pro-max` skill** — Design intelligence engine. Provides color palettes, font pairings, UX patterns, and product-type recommendations.
-- **Python 3** — Required by ui-ux-pro-max's search scripts.
+- **`design-taste-frontend` skill (taste skill)** — Design direction: Design Read, three dials, design-system map, palette and typography rules, anti-slop Pre-Flight. Install: `npx skills add Leonxlnx/taste-skill`. (Replaces `ui-ux-pro-max`, retired 2026-12.)
+- **Python 3** — Used by the imagegen helper scripts.
 - **Internet connection** — For Tailwind CDN and Google Fonts in the showcase HTML.
 - **HF_TOKEN** *(optional, for Phase 3.6)* — Free Hugging Face API token for AI image generation. Get one at https://huggingface.co/settings/tokens
 - **uv** *(optional, for Phase 3.6)* — Python package runner for the image scripts. Install via `pip install uv`.

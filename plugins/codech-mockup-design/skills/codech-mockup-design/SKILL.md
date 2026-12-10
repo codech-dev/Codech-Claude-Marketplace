@@ -16,10 +16,11 @@ The showcase is the primary deliverable — it's what the user judges the design
 
 Before using this skill, ensure the following are installed and available:
 
-1. **`ui-ux-pro-max` skill** — REQUIRED for design intelligence queries. The skill will NOT proceed to Phase 2 (design system creation) without first running ui-ux-pro-max queries in Phase 1. If the skill is not available, stop and tell the user:
-   > "The `ui-ux-pro-max` skill is required for design intelligence. Please install it first, then re-run this skill."
+1. **`design-taste-frontend` skill (the taste skill)** — REQUIRED for the Phase 1 design direction. Install with `npx skills add Leonxlnx/taste-skill`. If it is not available, stop and tell the user:
+   > "The taste skill (`design-taste-frontend`) is required for the design direction. Install it with `npx skills add Leonxlnx/taste-skill`, then re-run this skill."
+   (`ui-ux-pro-max` was the previous dependency; it is retired and no longer used.)
 
-2. **Python 3** — Required by ui-ux-pro-max's search.py script. Verify with `python3 --version` or `python --version`.
+2. **Python 3** — Used by the imagegen helper scripts (`scripts/imagegen/`). Verify with `python3 --version` or `python --version`.
 
 3. **Internet connection** — Required at showcase render time for Tailwind CDN and Google Fonts. The showcase HTML files will not render correctly offline.
 
@@ -35,7 +36,7 @@ If the project doesn't use shadcn/ui, Framer Motion, or Tailwind, adapt the comp
 
 The skill is designed around a modern frontend stack. Use these tools by default unless the user specifies otherwise:
 
-- **UI/UX Intelligence:** `ui-ux-pro-max` skill — run design system queries (`--design-system`, `--domain color`, `--domain ux`, `--domain landing`) before making design decisions. Provides color palettes, font pairings, UX patterns, and product-type recommendations.
+- **Design direction:** `design-taste-frontend` (taste skill) — read the brief, write the Design Read, set the three dials and pick the design system before making any visual decision. Its palette, typography and anti-slop rules govern every direction.
 - **Component Library:** **shadcn/ui** — use shadcn components (Button, Card, Badge, Separator, Input, Tabs, Sheet, Dialog, Command, ScrollArea, Avatar, Tooltip, Accordion) as the building blocks for all UI. Reference shadcn component patterns in the design system document so the implementation team knows exactly which primitives to use.
 - **Animation:** **Framer Motion** — all entrance animations, hover states, page transitions, and scroll-triggered reveals should be designed with Framer Motion patterns in mind. Specify easing curves as `cubic-bezier()` values, durations in ms, and stagger delays. The showcase HTML simulates these with CSS transitions (since Framer Motion requires React), but the design system doc should note the Framer Motion equivalent for each animation.
 - **Styling:** **Tailwind CSS** — all designs use Tailwind utility classes. The showcase HTML loads Tailwind via CDN. The design system document defines all tokens as CSS custom properties that map to Tailwind's `theme.extend`.
@@ -63,23 +64,14 @@ When writing the design system document, include a "Implementation notes" sectio
 
 ### Phase 1 — Gather intelligence (before designing)
 
-Run the `ui-ux-pro-max` skill to get informed design recommendations BEFORE making any visual decisions. This is mandatory — do not skip to Phase 2 without running at least the `--design-system` query.
+Invoke the `design-taste-frontend` skill (the taste skill) and read it fully BEFORE making any visual decisions. This is mandatory — do not skip to Phase 2 without these four outputs:
 
-```bash
-# REQUIRED: Get overall design system recommendation
-python3 <ui-ux-pro-max-path>/scripts/search.py "<product_type> <industry> <keywords>" --design-system -p "<Project>"
+1. **Brief signals** (its §0.A): page kind, vibe words, references, audience, existing brand assets, quiet constraints (regulated, accessibility-first, public sector).
+2. **Design Read** (its §0.B), one line per direction: "Reading this as: <page kind> for <audience>, with a <vibe> language, leaning toward <design system or aesthetic family>."
+3. **The three dials** (its §1): `DESIGN_VARIANCE`, `MOTION_INTENSITY`, `VISUAL_DENSITY`, reasoned from the brief. When exploring 2–3 directions, give each direction its own read and dials so the directions genuinely differ (see `references/differentiation-axes.md`).
+4. **Foundation** (its §2): a real design system from its map when the brief reads as one (shadcn/ui, Carbon, Fluent, Radix, Material…), otherwise an honestly labelled aesthetic family. Apply its colour rules (one accent, no AI-purple default, no beige-and-brass default for premium consumer) and type rules (no Inter or default serifs without a reason) when choosing palettes and font pairings.
 
-# REQUIRED: Get color palette options for the product type
-python3 <ui-ux-pro-max-path>/scripts/search.py "<industry> <mood>" --domain color -n 3
-
-# RECOMMENDED: Get UX patterns for key interactions
-python3 <ui-ux-pro-max-path>/scripts/search.py "<interaction_pattern>" --domain ux -n 5
-
-# RECOMMENDED: Get page structure patterns
-python3 <ui-ux-pro-max-path>/scripts/search.py "<page_type>" --domain landing -n 3
-```
-
-If `ui-ux-pro-max` is not installed, stop and inform the user that it's a required dependency. Do not proceed with design work based solely on general knowledge — the intelligence queries are what make this skill produce informed, defensible design decisions rather than guesswork.
+If the taste skill is not installed, stop and tell the user it is a required dependency. Do not design from general knowledge alone: the Design Read and dials are what make the directions defensible rather than guesswork.
 
 **Key intelligence to gather before designing:**
 - Product type (SaaS, marketplace, portfolio, dashboard, mobile app)

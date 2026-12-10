@@ -14,8 +14,8 @@
     {
       "name": "codech-project-superpower",
       "source": "./plugins/codech-project-superpower",
-      "description": "End-to-end engagement workflow: turns raw requirements (docx, pdf, meeting notes, freelance briefs) into a styled proposal (MD + HTML + PDF; compact mode for small leads), pre-development documents (FSD, SAD, TDD, SRS), and an interactive prototype — Track A React app UI, or Track B premium public pages built with the taste skill and Codex imagegen photography and shared as a protected, tracked client link — then carries the approved package through production development (master plan + gated TDD sub-plans, prototype as pixel-diff contract). Orchestrates docx, brainstorming, ui-ux-pro-max, design-taste-frontend, Codex imagegen, and the superpowers writing-plans/executing-plans/subagent-driven-development/finishing-a-development-branch skills.",
-      "version": "1.2.0",
+      "description": "End-to-end engagement workflow: turns raw requirements (docx, pdf, meeting notes, freelance briefs) into a styled proposal (MD + HTML + PDF; compact mode for small leads), pre-development documents (FSD, SAD, TDD, SRS), and an interactive prototype — Track A React app UI, or Track B premium public pages built with the taste skill and Codex imagegen photography and shared as a protected, tracked client link — then carries the approved package through production development (master plan + gated TDD sub-plans, prototype as pixel-diff contract). Orchestrates docx, brainstorming, design-taste-frontend (taste skill, both prototype tracks), Codex imagegen, and the superpowers writing-plans/executing-plans/subagent-driven-development/finishing-a-development-branch skills.",
+      "version": "1.3.0",
       "category": "workflow",
       "keywords": [
         "project-proposal",
@@ -137,7 +137,7 @@
       "name": "codech-mockup-design",
       "source": "./plugins/codech-mockup-design",
       "description": "Structured design ideation and visual prototyping workflow. Creates design system documents (tokens, principles, accessibility rules) and self-contained HTML showcases that render live in any browser — no build step. Supports multiple design directions with mandatory 7-axis differentiation, optional interactive Framer Motion + shadcn/ui prototypes, AI-generated brand imagery (Codex image_gen or Hugging Face FLUX), and protected client share links on Cloudflare Pages with expiry, per-person visit tracking and copy protection.",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "category": "design",
       "keywords": [
         "design",
