@@ -38,6 +38,10 @@ Automatically, based on what the user says:
 | "What documents should we prepare before development?" | Phase 3 |
 | "Draft the FSD" / "create the SRS" | Phase 3 (specific doc) |
 | "Build a PoC prototype" / "design the UI" | Phase 4 |
+| "Build the proposal and prototype for this lead" (small job) | Phase 1 + compact Phase 2 + Phase 4 Track B |
+| "Prototype the landing page / campaign site / microsite" | Phase 4 Track B (taste skill + Codex imagegen) |
+| "The prototype looks plain / AI slop, rework it" | Phase 4 Track B (previous version archived first) |
+| "Share it with the client" / "send the link" | Protected client link (after your go-ahead) |
 | "Convert the proposal to HTML and PDF" | Phase 2 (output stage) |
 | "Ready to proceed development" / "how should we plan the build" | Phase 5 (Master Plan) |
 | "Scaffold the monorepo" / "set up the codebase" | Phase 5 sub-plan 01 (foundation) |
