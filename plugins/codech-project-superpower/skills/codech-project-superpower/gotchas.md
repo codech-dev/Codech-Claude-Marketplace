@@ -157,6 +157,92 @@ animate={{ scale: 1.1, y: 10, opacity: 1 }}
 
 ---
 
+## Track B Experience Prototype (vanilla HTML)
+
+### Section blows up into a 600px column of single words
+
+**Symptom:** A pull quote renders as a few words spread down the page with huge gaps.
+
+**Cause:** A state/modifier class reused a layout class name. The accent words were `<span class="w acc">` and `.acc` was also the episode accordion (`display:flex; height:600px`).
+
+**Fix:** Never reuse a block or layout class as a modifier. Give state classes their own names (`.hot`, `.is-on`) and grep the stylesheet for the name before using it.
+
+### Element with `hidden` still shows
+
+**Symptom:** After sign-in the admin login card is still visible; `el.hidden = true` does nothing.
+
+**Cause:** `.login{display:grid}` (or any `display` rule) beats the user-agent `[hidden]{display:none}`.
+
+**Fix:** Add `[hidden]{display:none!important}` near the top of every Track B stylesheet.
+
+### Hero headline runs to 3 lines
+
+**Symptom:** The H1 wraps to three lines at 1440px; the taste rule is max 2.
+
+**Fix:** Size font and measure together: `font-size:clamp(46px,6.2vw,94px); max-width:13.5ch`. Verify with `Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight))` in Playwright.
+
+### Action buttons clipped on mobile cards
+
+**Symptom:** On a 390px phone the last button in a card ("Whitepaper") is cut off.
+
+**Cause:** Desktop card used a fixed height and absolutely positioned body; the button row did not wrap.
+
+**Fix:** Under 900px make cards `height:auto; min-height:…; display:flex; flex-direction:column; justify-content:flex-end`, put the body back in flow, and `flex-wrap:wrap` the action row.
+
+### Off-accent "success" buttons
+
+**Symptom:** Unlocked download buttons turned green on an orange-accent page; the taste Color Consistency Lock fails.
+
+**Fix:** Keep CTAs in the accent; show the state change with the icon and label (lock → download), not a new colour.
+
+### YouTube embed shows an error when the file is opened directly
+
+**Symptom:** Player says the video is unavailable (error 153) when `Prototype.html` is double-clicked.
+
+**Cause:** `file://` sends no Referer; YouTube refuses the embed.
+
+**Fix:** Test over HTTP (`python -m http.server`) or the share link. Tell the user the video only plays when the page is served.
+
+### Video never plays in Playwright
+
+**Cause:** Playwright's bundled Chromium has no H.264. The official player loads (logo, controls), playback does not start.
+
+**Fix:** Treat "iframe loaded with the right src" as the pass condition; check real playback in Chrome or Edge.
+
+### Playwright MCP screenshots land in the wrong folder
+
+**Symptom:** `browser_take_screenshot` with `filename: "_build/shots/x.png"` writes to the session's root workspace, not the project folder.
+
+**Fix:** Pass the path relative to the workspace root (for example `leads/<project>/_build/shots/x.png`) or move the file afterwards; clean up stray folders.
+
+## Share build (protected link)
+
+### Prototype JS is only minified, not obfuscated
+
+**Cause:** `protect-build.mjs` obfuscates `.js` files; inline `<script>` blocks are only minified.
+
+**Fix:** The share build (`scripts/share-build.example.mjs`) moves the prototype's last inline script into `assets/app.js` wrapped in an IIFE. Test the built `public/` folder over HTTP before deploying: the obfuscated code must still run every flow.
+
+### Dashboard says 404 with the right key
+
+**Cause:** The `STATS_KEY` secret was set through a shell pipe and picked up a trailing CR/LF.
+
+**Fix:** Write `{"STATS_KEY":"…"}` to a temp JSON file and use `wrangler pages secret bulk <file>`.
+
+## Proposal build
+
+### PDF has 30 pages, half of them nearly empty
+
+**Cause:** `h1.section{page-break-before:always}` on every section of a compact proposal.
+
+**Fix:** Let sections flow (`break-before:auto`, `break-after:avoid` on headings) and force breaks only on the sections the contact sheet shows stranded (`build_proposal.py --break 11,18`).
+
+### Front-matter value cut off at a colon
+
+**Cause:** Splitting `key: value` on every colon ("Executive Interview Series: Campaign Content Hub").
+
+**Fix:** Split on the first colon only (`str.partition`), strip optional quotes.
+
 ## PDF Export (Chrome Headless)
 
 ### Output PDF is empty / write fails on second run

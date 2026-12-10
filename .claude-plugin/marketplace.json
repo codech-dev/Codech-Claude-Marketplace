@@ -14,8 +14,8 @@
     {
       "name": "codech-project-superpower",
       "source": "./plugins/codech-project-superpower",
-      "description": "End-to-end engagement workflow: turns raw requirements (docx, pdf, meeting notes) into a styled bilingual proposal (MD + HTML + PDF), pre-development documents (FSD, SAD, TDD, SRS), and an interactive single-file React prototype — then carries the approved package through production development (master plan + gated TDD sub-plans, prototype as pixel-diff contract). Orchestrates docx, brainstorming, ui-ux-pro-max, and the superpowers writing-plans/executing-plans/subagent-driven-development/finishing-a-development-branch skills.",
-      "version": "1.1.0",
+      "description": "End-to-end engagement workflow: turns raw requirements (docx, pdf, meeting notes, freelance briefs) into a styled proposal (MD + HTML + PDF; compact mode for small leads), pre-development documents (FSD, SAD, TDD, SRS), and an interactive prototype — Track A React app UI, or Track B premium public pages built with the taste skill and Codex imagegen photography and shared as a protected, tracked client link — then carries the approved package through production development (master plan + gated TDD sub-plans, prototype as pixel-diff contract). Orchestrates docx, brainstorming, ui-ux-pro-max, design-taste-frontend, Codex imagegen, and the superpowers writing-plans/executing-plans/subagent-driven-development/finishing-a-development-branch skills.",
+      "version": "1.2.0",
       "category": "workflow",
       "keywords": [
         "project-proposal",
@@ -32,7 +32,10 @@
         "framer-motion",
         "production-development",
         "master-plan",
-        "pixel-diff"
+        "pixel-diff",
+        "taste-skill",
+        "codex-imagegen",
+        "landing-page"
       ],
       "tags": [
         "codech",

@@ -2,7 +2,7 @@
 
 > A Claude Code skill that turns raw requirement docs into a complete pre-development deliverable set — proposal → FSD/SAD/TDD/SRS → interactive prototype — and then carries the approved package through into production development. The Codech client-engagement workflow, end to end, packaged.
 
-**Version:** 1.1.0 · **License:** MIT · **Status:** Production
+**Version:** 1.2.0 · **License:** MIT · **Status:** Production
 
 ---
 
@@ -17,7 +17,9 @@ Phase 2 — Proposal       (MD → styled HTML → A4 PDF, bilingual if needed)
    ↓                      [APPROVAL GATE]
 Phase 3 — Pre-dev docs   (FSD, SAD, TDD, SRS with full traceability)
    ↓
-Phase 4 — PoC Prototype  (single-file React + Tailwind + Framer Motion HTML)
+Phase 4 — PoC Prototype  (Track A app UI: React + Tailwind + Framer Motion
+                          Track B public pages: taste skill + Codex imagegen
+                          → protected client link)
    ↓                      [PRE-DEV SIGN-OFF GATE]
 Phase 5 — Production      (master plan → gated TDD sub-plans → live system;
            Development     prototype becomes the pixel-diff contract)
@@ -54,7 +56,9 @@ Automatically, based on what the user says:
 | `System_Architecture_Document.md` | ADRs, deployment topology, threat model | ~700–900 lines |
 | `Technical_Design_Document.md` | Full DDL, API catalog, code patterns | ~1,200–1,800 lines |
 | `Software_Requirements_Specification.md` | REQ IDs, state machines, traceability matrix | ~1,000–1,500 lines |
-| `Prototype.html` | Single-file React + Tailwind + Framer Motion | 2,000–3,500 lines |
+| `Prototype.html` (Track A, app UI) | Single-file React + Tailwind + Framer Motion | 2,000–3,500 lines |
+| `Prototype.html` (Track B, public page) | Single-file vanilla HTML/CSS/JS + `assets/img/*.webp` from Codex imagegen | 900–1,400 lines + 10–15 images |
+| Protected client link (Track B) | Cloudflare Pages: prototype at `/`, proposal at `/proposal` + PDF; expiry, tracking, obfuscated JS | — |
 | `docs/Implementation_Master_Plan.md` (Phase 5) | Sub-plan index, traceability, locked stack | ~400–800 lines |
 | `docs/superpowers/plans/*.md` (Phase 5) | One gated TDD sub-plan per workstream | 300–1,200 lines each |
 | Production codebase (Phase 5) | Monorepo: `apps/{api,web}` + `packages/{shared,ui}` + CI + pixel-diff harness | — |
@@ -68,10 +72,23 @@ skills/codech-project-superpower/
 ├── templates/
 │   ├── proposal-structure.md             # 19-section proposal template
 │   ├── pre-dev-docs-structure.md         # FSD/SAD/TDD/SRS templates
-│   ├── poc-prototype-html.md             # React prototype scaffold
+│   ├── poc-prototype-html.md             # Track A: React prototype scaffold
+│   ├── experience-prototype-html.md      # Track B: taste-skill vanilla prototype patterns
 │   └── master-plan-structure.md          # Phase 5 master implementation plan
+├── scripts/
+│   ├── build_proposal.py                 # Proposal MD → A4 HTML (Codech design system)
+│   ├── export_pdf.sh                     # HTML → PDF (headless Chrome, temp profile)
+│   ├── contact_sheet.py                  # PDF pages / image folder → one review sheet
+│   ├── run-imagegen.example.sh           # Parallel Codex imagegen batch
+│   ├── to_webp.py                        # PNG → web-ready WebP
+│   ├── share-build.example.mjs           # Protected share build (prototype + proposal)
+│   ├── og-share-image.example.html       # 1200×630 link-preview card
+│   └── make_favicon.py                   # Codech favicon tile
 └── recipes/
     ├── pdf-export.md                     # Chrome headless commands
+    ├── proposal-build-pipeline.md        # MD → HTML → PDF → contact-sheet check
+    ├── codex-imagegen-batch.md           # Track B photography
+    ├── protected-share-build.md          # One protected link for proposal + prototype
     ├── architecture-diagram.md           # Inline SVG conventions
     ├── pixel-diff-harness.md             # Phase 5 cross-platform Playwright setup
     ├── backend-crud-module-fastapi.md    # Phase 5 CRUD reference impl (FastAPI + SQLModel)
@@ -103,13 +120,22 @@ This skill orchestrates these — they activate automatically when needed:
 |---|---|---|
 | `docx` | Reading `.docx` requirement files; producing Word output | 1, 2 |
 | `superpowers:brainstorming` | Scoping the prototype options (A/B/C) + Phase 5 sub-plan scoping | 4, 5 |
-| `ui-ux-pro-max:ui-ux-pro-max` | Design system confirmation | 4 |
+| `ui-ux-pro-max:ui-ux-pro-max` | Design system confirmation (Track A) | 4 |
+| `design-taste-frontend` (taste skill) | Design Read, dials, anti-slop rules, Pre-Flight (Track B) | 4 |
+| Codex CLI `image_gen` | Track B photography (hero, content stills, portrait sets) | 4 |
+| Playwright (MCP or local) | Browser verification of prototypes, PDF checks | 2, 4 |
+| `codech-mockup-design` / `codech-client-proposal` | Protected-share toolkit and share-image rules | 4 |
 | `superpowers:writing-plans` | Authoring the master plan + every Phase 5 sub-plan | 5 |
 | `superpowers:executing-plans` | Checkpoint-based inline execution of sub-plans | 5 |
 | `superpowers:subagent-driven-development` | Fresh-subagent-per-task execution (preferred for long plans) | 5 |
 | `superpowers:finishing-a-development-branch` | Completing each sub-plan (verify → merge/PR → cleanup) | 5 |
 
 Make sure these are also installed in your Claude Code setup (most are bundled or available via separate plugins).
+
+**Track B prerequisites:**
+- Taste skill: `npx skills add Leonxlnx/taste-skill` (installs `design-taste-frontend` and its siblings).
+- Codex CLI on PATH and signed in to a ChatGPT plan with image generation (Plus or higher): `codex --version`.
+- Python 3 with `markdown pymupdf pillow` for the proposal pipeline; Node 20+ and `wrangler` (logged in to the Codech Cloudflare account) for the protected share.
 
 ## What's NOT in scope
 
@@ -142,6 +168,21 @@ You: Now build a PoC prototype, full module tour.
 Claude: [invokes brainstorming for scope confirmation]
         [invokes ui-ux-pro-max for design system]
         [builds Prototype.html with all screens + chatbot widget]
+
+You: New lead from a freelance platform: a one-page campaign microsite, HK$ 8-10k.
+     Build the proposal and prototype.
+
+Claude: [sizes it as a pre-sales lead: compact proposal, no Phase 3]
+        [compact Project_Proposal.md → HTML → PDF, contact-sheet checked]
+        [invokes design-taste-frontend: Design Read + dials]
+        [Codex imagegen batch in the background: hero, faceless stills, portrait set]
+        [vanilla Prototype.html: photo hero, accordion slider, theatre player, gated
+         drawer form, admin overlay, prototype controls; verified desktop + mobile]
+
+You: Proceed (share it).
+
+Claude: [protected Cloudflare link: prototype at /, proposal at /proposal + PDF,
+         expiry, per-person tracked link, link-preview card]
 
 You: Pre-dev package signed off. Ready to proceed development.
 
