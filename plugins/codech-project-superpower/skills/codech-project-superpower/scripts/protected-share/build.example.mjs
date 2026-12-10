@@ -1,6 +1,7 @@
 // Protected client share: Track B prototype at "/" + proposal HTML at "/proposal" + PDF download.
-// codech-project-superpower · recipes/protected-share-build.md (wraps codech-mockup-design references/protected-share.md).
+// codech-project-superpower · recipes/protected-share-build.md. Toolkit vendored in scripts/protected-share/.
 // Copy to <project>/share/tools/build.mjs next to protect-build.mjs, middleware.template.js, package.json, sites.json.
+// Optional password: bash share/tools/set-password.sh <SITE> [username], then redeploy.
 // Run from anywhere:
 //   node share/tools/build.mjs                                   # build only  -> share/dist/<site>
 //   node share/tools/build.mjs --deploy                          # build + deploy to Cloudflare Pages

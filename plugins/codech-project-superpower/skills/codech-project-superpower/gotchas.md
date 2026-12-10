@@ -221,13 +221,19 @@ animate={{ scale: 1.1, y: 10, opacity: 1 }}
 
 **Cause:** `protect-build.mjs` obfuscates `.js` files; inline `<script>` blocks are only minified.
 
-**Fix:** The share build (`scripts/share-build.example.mjs`) moves the prototype's last inline script into `assets/app.js` wrapped in an IIFE. Test the built `public/` folder over HTTP before deploying: the obfuscated code must still run every flow.
+**Fix:** The share build (`scripts/protected-share/build.example.mjs`) moves the prototype's last inline script into `assets/app.js` wrapped in an IIFE. Test the built `public/` folder over HTTP before deploying: the obfuscated code must still run every flow.
 
 ### Dashboard says 404 with the right key
 
 **Cause:** The `STATS_KEY` secret was set through a shell pipe and picked up a trailing CR/LF.
 
 **Fix:** Write `{"STATS_KEY":"…"}` to a temp JSON file and use `wrangler pages secret bulk <file>`.
+
+### Password protection silently removes tracking
+
+**Cause:** Deploying `codech-client-proposal`'s `add-password.sh` middleware on a protected share. Pages runs one `functions/_middleware.js`, so the Basic Auth file replaces the expiry + tracking middleware.
+
+**Fix:** Use the gate built into `scripts/protected-share/middleware.template.js`: `bash share/tools/set-password.sh <SITE>` sets the `PROPOSAL_PASSWORD` secret, then redeploy. Link previews keep working because `/og-image.jpg` and `/favicon.png` bypass the gate.
 
 ## Proposal build
 

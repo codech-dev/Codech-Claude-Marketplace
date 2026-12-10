@@ -125,6 +125,13 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 
 ## codech-project-superpower
 
+### [1.4.0] — 2026-12-11
+
+**Added:**
+- Self-contained protected share: `scripts/protected-share/` vendors the toolkit from `codech-mockup-design` (`protect-build.mjs`, `middleware.template.js`, `tracking-schema.sql`, `package.json`, `sites.example.json`) plus `build.example.mjs` (moved from `scripts/share-build.example.mjs`). Expiry page, per-person tracked links, `/_stats` dashboard, obfuscated JS and `noindex` no longer need another plugin.
+- Optional password (HTTP Basic Auth, from `codech-client-proposal`) built into the tracking middleware: on when the `PROPOSAL_PASSWORD` secret is set (`set-password.sh`, the user types the password), off otherwise. `/og-image.jpg`, `/favicon.png` and `/robots.txt` stay public so link previews still render; after expiry the 410 page shows instead of a password prompt. Verified end to end on a throwaway Pages project.
+- `recipes/protected-share-build.md` rewritten: protection levels, file map, setup, verify (including the password), tracked links, daily use.
+
 ### [1.3.0] — 2026-12-11
 
 **Changed:**
