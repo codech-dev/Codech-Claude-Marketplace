@@ -2,7 +2,7 @@
 
 > A Claude Code skill that turns raw requirement docs into a complete pre-development deliverable set — proposal → FSD/SAD/TDD/SRS → interactive prototype — and then carries the approved package through into production development. The Codech client-engagement workflow, end to end, packaged.
 
-**Version:** 1.3.0 · **License:** MIT · **Status:** Production
+**Version:** 1.4.0 · **License:** MIT · **Status:** Production
 
 ---
 
@@ -62,7 +62,7 @@ Automatically, based on what the user says:
 | `Software_Requirements_Specification.md` | REQ IDs, state machines, traceability matrix | ~1,000–1,500 lines |
 | `Prototype.html` (Track A, app UI) | Single-file React + Tailwind + Framer Motion | 2,000–3,500 lines |
 | `Prototype.html` (Track B, public page) | Single-file vanilla HTML/CSS/JS + `assets/img/*.webp` from Codex imagegen | 900–1,400 lines + 10–15 images |
-| Protected client link (Track B) | Cloudflare Pages: prototype at `/`, proposal at `/proposal` + PDF; expiry, tracking, obfuscated JS | — |
+| Protected client link | Cloudflare Pages: prototype at `/`, proposal at `/proposal` + PDF; expiry, per-person tracking + dashboard, obfuscated JS, optional password | — |
 | `docs/Implementation_Master_Plan.md` (Phase 5) | Sub-plan index, traceability, locked stack | ~400–800 lines |
 | `docs/superpowers/plans/*.md` (Phase 5) | One gated TDD sub-plan per workstream | 300–1,200 lines each |
 | Production codebase (Phase 5) | Monorepo: `apps/{api,web}` + `packages/{shared,ui}` + CI + pixel-diff harness | — |
@@ -85,14 +85,19 @@ skills/codech-project-superpower/
 │   ├── contact_sheet.py                  # PDF pages / image folder → one review sheet
 │   ├── run-imagegen.example.sh           # Parallel Codex imagegen batch
 │   ├── to_webp.py                        # PNG → web-ready WebP
-│   ├── share-build.example.mjs           # Protected share build (prototype + proposal)
+│   ├── protected-share/                  # Protected share toolkit (vendored, self-contained)
+│   │   ├── build.example.mjs             #   prototype + proposal build & deploy
+│   │   ├── protect-build.mjs             #   minify, obfuscate, generate middleware
+│   │   ├── middleware.template.js        #   expiry, tracking, /_stats, optional password
+│   │   ├── tracking-schema.sql           #   D1 tables
+│   │   └── set-password.sh               #   password on/off
 │   ├── og-share-image.example.html       # 1200×630 link-preview card
 │   └── make_favicon.py                   # Codech favicon tile
 └── recipes/
     ├── pdf-export.md                     # Chrome headless commands
     ├── proposal-build-pipeline.md        # MD → HTML → PDF → contact-sheet check
     ├── codex-imagegen-batch.md           # Track B photography
-    ├── protected-share-build.md          # One protected link for proposal + prototype
+    ├── protected-share-build.md          # One protected link: expiry, tracking, optional password
     ├── architecture-diagram.md           # Inline SVG conventions
     ├── pixel-diff-harness.md             # Phase 5 cross-platform Playwright setup
     ├── backend-crud-module-fastapi.md    # Phase 5 CRUD reference impl (FastAPI + SQLModel)
@@ -127,7 +132,7 @@ This skill orchestrates these — they activate automatically when needed:
 | `design-taste-frontend` (taste skill) | Design direction for every prototype: Design Read, dials, design-system map, anti-slop rules, Pre-Flight (Track B fully, Track A in app-UI mode). Replaces `ui-ux-pro-max`, retired 2026-12 | 4 |
 | Codex CLI `image_gen` | Track B photography (hero, content stills, portrait sets) | 4 |
 | Playwright (MCP or local) | Browser verification of prototypes, PDF checks | 2, 4 |
-| `codech-mockup-design` / `codech-client-proposal` | Protected-share toolkit and share-image rules | 4 |
+| `codech-mockup-design` / `codech-client-proposal` (optional) | Background reading only; the protected-share toolkit is vendored in this skill | 4 |
 | `superpowers:writing-plans` | Authoring the master plan + every Phase 5 sub-plan | 5 |
 | `superpowers:executing-plans` | Checkpoint-based inline execution of sub-plans | 5 |
 | `superpowers:subagent-driven-development` | Fresh-subagent-per-task execution (preferred for long plans) | 5 |

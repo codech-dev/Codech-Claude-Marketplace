@@ -326,7 +326,12 @@ Look at every screenshot before claiming done. Fix and re-shoot; the Campaign Hu
 
 ### 4.6 Share with the client (protected link)
 
-When the user approves sending, publish the proposal and prototype together as a protected, tracked, expiring Cloudflare Pages link: `recipes/protected-share-build.md` (wraps `codech-mockup-design`'s `protected-share.md` toolkit and `codech-client-proposal`'s share-image rules). The prototype is served at `/` with a "Proposal" pill; the proposal HTML at `/proposal` with a PDF download. Publishing is outward-facing: get an explicit go-ahead first.
+When the user approves sending, publish the proposal and prototype together as one protected Cloudflare Pages link with `recipes/protected-share-build.md`. The toolkit ships in this skill (`scripts/protected-share/`), so no other plugin is needed:
+- the prototype at `/` with a "Proposal" pill, the proposal HTML at `/proposal` with a PDF download;
+- **expiry** (default 7 days, 410 page with a WhatsApp extension button), **per-person tracked links** with a private `/_stats` dashboard (who opened, how long, how far, which sections, city and device), **obfuscated JS**, `noindex`;
+- an optional **password** (HTTP Basic Auth, from `codech-client-proposal`) built into the same middleware: `set-password.sh` turns it on with a password the user types; link-preview images stay public.
+
+Publishing is outward-facing: get an explicit go-ahead first, never invent client passwords, and send the password through a different channel than the link.
 
 ### 4.7 Gotchas reference
 
@@ -534,7 +539,7 @@ This skill orchestrates the following — invoke when needed:
 | `design-taste-frontend` (taste skill, `Leonxlnx/taste-skill`) | Design direction for every prototype: Design Read, dials, design-system map, anti-slop rules and Pre-Flight (Track B fully, Track A in app-UI mode §4.2). Install: `npx skills add Leonxlnx/taste-skill`. Replaces `ui-ux-pro-max`, retired 2026-12 | 4 |
 | Codex CLI `image_gen` (no skill to invoke; see `recipes/codex-imagegen-batch.md`) | Photography for Track B: hero, content stills, portrait sets. Needs `codex` on PATH, signed in to ChatGPT Plus or higher | 4 |
 | Playwright (MCP or local) | Browser verification of every prototype (§4.5), PDF page checks | 2, 4 |
-| `codech-client-proposal` / `codech-mockup-design` (`references/protected-share.md`) | Share image rules and the protected-share toolkit used by `recipes/protected-share-build.md` | 4 |
+| `codech-client-proposal` / `codech-mockup-design` (optional) | Background reading only: share-image rules and the original protected-share docs. The toolkit itself is vendored in `scripts/protected-share/` | 4 |
 | `superpowers:writing-plans` | Authoring the Master Plan + every Phase 5 sub-plan | 5 |
 | `superpowers:executing-plans` | Inline execution of sub-plans (checkpoint-based) | 5 |
 | `superpowers:subagent-driven-development` | Fresh-subagent-per-task execution of sub-plans (preferred for long plans) | 5 |
@@ -620,8 +625,8 @@ When Phase 5 begins, the production codebase typically lives in a sibling folder
 | `recipes/architecture-diagram.md` | Inline SVG diagram conventions |
 | `recipes/proposal-build-pipeline.md` | Proposal MD → A4 HTML (python-markdown + SVG placeholders) → PDF → contact-sheet check |
 | `recipes/codex-imagegen-batch.md` | Parallel Codex imagegen batch for Track B photography, prompt recipes, WebP + contact sheet |
-| `scripts/` | `build_proposal.py`, `export_pdf.sh`, `contact_sheet.py` (proposal pipeline); `run-imagegen.example.sh`, `to_webp.py` (images); `share-build.example.mjs`, `og-share-image.example.html`, `make_favicon.py` (protected share). Copy the `.example` files into the project and edit their CONFIG |
-| `recipes/protected-share-build.md` | Publish proposal + prototype as one protected, tracked, expiring Cloudflare Pages link |
+| `scripts/` | `build_proposal.py`, `export_pdf.sh`, `contact_sheet.py` (proposal pipeline); `run-imagegen.example.sh`, `to_webp.py` (images); `protected-share/` (build, protect-build, tracking middleware with optional password, D1 schema, `set-password.sh`), `og-share-image.example.html`, `make_favicon.py` (protected share). Copy the `.example` files into the project and edit their CONFIG |
+| `recipes/protected-share-build.md` | Publish proposal + prototype as one protected, tracked, expiring Cloudflare Pages link; optional password (self-contained toolkit in `scripts/protected-share/`) |
 | `recipes/pixel-diff-harness.md` | Phase 5 — cross-platform Playwright visual regression setup (stack-agnostic; assumes Playwright) |
 | `recipes/backend-crud-module-fastapi.md` | Phase 5 — **reference impl** of the CRUD pattern for FastAPI + SQLModel + Alembic. See SKILL §5.6 for the universal pattern. |
 | `recipes/field-level-encryption-python.md` | Phase 5 — **reference impl** of AES-256-GCM + AES-256-SIV via SQLAlchemy `TypeDecorator`. For other stacks, the algorithm choice is the same; the binding layer differs. |
