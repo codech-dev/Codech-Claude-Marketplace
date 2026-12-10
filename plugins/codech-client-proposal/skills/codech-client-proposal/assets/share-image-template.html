@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+  Share image (link preview) template — 1200x630. REQUIRED for every proposal.
+  Copy to og/share-image.html next to client-logo.png and codech-logo.png, edit the
+  :root tokens and the [BRACKETED] text, then: node scripts/render-share-image.mjs og --out=.
+  See references/share-image.md.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* EDIT: client brand tokens (defaults = Codech navy/cyan) */
+    --bg-deep: #061525;     /* darkest brand colour */
+    --bg-main: #0B1F35;     /* primary dark */
+    --bg-lift: #15324F;     /* lighter end of the gradient */
+    --accent: #15B5C7;      /* full stops, glow */
+    --accent-soft: #BFEFF5; /* filled chip, pill text */
+    --accent-ink: #0B1F35;  /* text on the filled chip */
+    --display: 'Plus Jakarta Sans', sans-serif;  /* swap for the client's display face */
+    --body: 'DM Sans', sans-serif;
+  }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { position: relative; font-family: var(--body); color: #fff;
+    background: radial-gradient(900px 600px at 105% -10%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 60%),
+                linear-gradient(150deg, var(--bg-deep) 0%, var(--bg-main) 55%, var(--bg-lift) 100%); }
+  .grid { position: absolute; inset: 0; opacity: .35;
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 56px 56px; }
+  .wrap { position: absolute; inset: 64px 72px 56px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 18px; }
+  .client { background: #fff; border-radius: 16px; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }
+  .client img { height: 42px; display: block; }
+  .client b { font: 800 20px/1 var(--display); color: var(--bg-main); letter-spacing: -.01em; }
+  .client span { display: block; font: 600 11px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--bg-lift); margin-top: 4px; }
+  .pill { margin-left: auto; padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
+    font: 600 14px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-soft); }
+  h1 { margin: 64px 0 0; font: 800 68px/1.04 var(--display); letter-spacing: -.028em; max-width: 980px; }
+  h1 i { font-style: normal; color: var(--accent); }
+  .chips { margin-top: 30px; display: flex; gap: 12px; }
+  .chip { padding: 11px 18px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font: 500 19px/1 var(--body); color: #EEF4FA; }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+  .foot { margin-top: auto; display: flex; align-items: center; gap: 16px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.16); }
+  .foot img { height: 46px; display: block; }
+  .foot span { font: 500 17px/1 var(--body); color: rgba(255,255,255,.7); }
+  .foot b { color: #fff; font-weight: 600; }
+  .foot .fact { margin-left: auto; font: 800 22px/1 var(--display); color: #fff; letter-spacing: -.01em; }
+  .foot .fact small { font: 500 15px/1 var(--body); color: rgba(255,255,255,.65); margin-left: 6px; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="wrap">
+    <div class="top">
+      <!-- EDIT: client logo (dark logos need this white tile) + short name -->
+      <div class="client"><img src="client-logo.png" alt=""><div><b>[CLIENT SHORT NAME]</b><span>[CLIENT TAGLINE OR FULL NAME]</span></div></div>
+      <div class="pill">[PROPOSAL NAME]</div>
+    </div>
+    <!-- EDIT: the proposal's hero headline, max 2 lines; use &#8209; for hyphens that must not break -->
+    <h1>[HEADLINE LINE 1]<i>.</i><br>[HEADLINE LINE 2]<i>.</i></h1>
+    <div class="chips">
+      <span class="chip on">[Deliverable 1]</span>
+      <span class="chip">[Deliverable 2]</span>
+      <span class="chip">[Deliverable 3]</span>
+    </div>
+    <div class="foot">
+      <!-- LOCKED: Codech sign-off -->
+      <img src="codech-logo.png" alt="">
+      <span>Prepared by <b>Codech Solutions</b></span>
+      <span class="fact">[6 weeks]<small>· interactive prototypes inside</small></span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!--
+  Proposal favicon — 512x512, Codech logo on a navy rounded tile. LOCKED (not client-themed).
+  Copy to og/favicon.html next to codech-logo.png; rendered by scripts/render-share-image.mjs.
+  Never use the bare codech-logo.png as the favicon: it is white and vanishes on light backgrounds.
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  html, body { margin: 0; width: 512px; height: 512px; overflow: hidden; background: transparent; }
+  .tile { width: 512px; height: 512px; border-radius: 112px; background: linear-gradient(150deg, #0B1F35, #15324F); display: grid; place-items: center; }
+  .tile div { width: 400px; height: 400px; background: url("codech-logo.png") 50% 50% / 92% auto no-repeat; }
+</style>
+</head>
+<body><div class="tile"><div></div></div></body>
+</html>

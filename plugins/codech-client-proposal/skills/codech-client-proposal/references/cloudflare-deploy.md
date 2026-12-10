@@ -31,6 +31,8 @@ Prepare a `_deploy/` folder containing exactly what should be served:
 _deploy/
   index.html              ← the proposal (renamed from "Client Name Proposal.html")
   codech-logo.png         ← Codech identity, referenced by closing section
+  og-image.jpg            ← REQUIRED link-preview image (references/share-image.md)
+  favicon.png             ← REQUIRED icon: Codech logo on navy tile
   screenshots/            ← prototype mockup PNGs (if captured)
     module-01-*.png
     module-02-*.png
@@ -49,7 +51,7 @@ Quick way to populate it:
 ```bash
 mkdir -p _deploy/screenshots
 cp "Client Name Proposal.html" _deploy/index.html
-cp codech-logo.png _deploy/
+cp codech-logo.png og-image.jpg favicon.png _deploy/
 cp screenshots/*.png _deploy/screenshots/
 ```
 
@@ -180,6 +182,8 @@ To remove protection later: delete `_deploy/functions/` folder and redeploy. The
 
 The convenience wrapper at `scripts/add-password.sh` walks through this setup.
 
+**Need expiry and visit tracking as well?** Do not stack this middleware on a tracked share: Pages runs a single `functions/_middleware.js`, so it would replace the tracking one. Use `codech-project-superpower`'s protected share (`recipes/protected-share-build.md`), which has the same Basic Auth gate built into its expiry + tracking middleware, keeps link previews public, and is switched on with `set-password.sh`.
+
 ---
 
 ## §custom-domain Custom domain (optional)
@@ -213,6 +217,8 @@ Useful for keeping a stable URL across multiple client engagements (e.g., `propo
 - [ ] `wrangler whoami` returns Codech account
 - [ ] `_deploy/index.html` is the proposal (not a placeholder)
 - [ ] `_deploy/codech-logo.png` exists
+- [ ] `_deploy/og-image.jpg` (under 300 KB) and `_deploy/favicon.png` exist
+- [ ] Live check: `og:image` meta is an absolute URL and `/og-image.jpg` returns `200 image/jpeg` (commands in `references/share-image.md`)
 - [ ] `_deploy/screenshots/` exists (if proposal uses mockups)
 - [ ] Project name follows convention
 - [ ] First deploy returns 200 from the production URL

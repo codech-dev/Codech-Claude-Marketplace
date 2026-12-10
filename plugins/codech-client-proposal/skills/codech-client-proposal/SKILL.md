@@ -1,6 +1,6 @@
 ---
 name: codech-client-proposal
-description: Use when building a Codech client proposal as a single-page HTML deliverable that needs to be hosted publicly. Use when the user says "build a proposal", "draft a client proposal", "make a proposal site", "deploy the proposal", "Cloudflare Pages proposal", or "package as proposal". Use when a Codech engagement has a design-system.md and prototype-app/*.html files and needs to be packaged into a shareable *.pages.dev URL. Use when redeploying an existing proposal or adding password protection.
+description: Use when building a Codech client proposal as a single-page HTML deliverable that needs to be hosted publicly. Use when the user says "build a proposal", "draft a client proposal", "make a proposal site", "deploy the proposal", "Cloudflare Pages proposal", or "package as proposal". Use when a Codech engagement has a design-system.md and prototype-app/*.html files and needs to be packaged into a shareable *.pages.dev URL. Use when redeploying an existing proposal or adding password protection. Use when a proposal link preview (WhatsApp, LinkedIn, Slack, email) shows no image, a blank tile or the wrong logo.
 ---
 
 # Codech Client Proposal
@@ -25,15 +25,16 @@ A reusable workflow for turning a Codech engagement into a deployed, client-shar
 - Full project lifecycle including FSD/SAD/TDD — use `/codech-project-superpower`
 - Generating the design system from scratch — delegate to `/codech-mockup-design`
 
-## The 6-Step Workflow
+## The 7-Step Workflow
 
 ```
 1. DISCOVER → check for design-system.md; if missing, offer /codech-mockup-design
 2. GATHER   → ask client name, industry, deliverables, pricing model, timeline (one at a time)
 3. BUILD    → generate proposal.html from skeleton + design tokens + canonical sections
 4. CAPTURE  → (optional) Playwright screenshots of prototype-app/*.html for mobile lightbox
-5. DEPLOY   → wrangler pages create + deploy → return *.pages.dev URL
-6. HANDOFF  → give user the URL + redeploy command + project structure
+5. SHARE    → (REQUIRED) og-image.jpg + favicon.png from the templates; fill the skeleton's share block
+6. DEPLOY   → wrangler pages create + deploy → return *.pages.dev URL; verify og:image returns 200
+7. HANDOFF  → give user the URL + redeploy command + project structure
 ```
 
 Each step has a corresponding reference document:
@@ -45,6 +46,7 @@ Each step has a corresponding reference document:
 | Map a design system into the proposal | `references/using-design-system.md` |
 | Add a bilingual (EN ⇄ second-language) toggle | `references/multilanguage.md` |
 | Capture prototype screenshots | `references/screenshot-pipeline.md` + `scripts/capture-screenshots.mjs` |
+| Share image + favicon (link preview) | `references/share-image.md` + `scripts/render-share-image.mjs` |
 | Deploy to Cloudflare Pages | `references/cloudflare-deploy.md` + `scripts/deploy.sh` |
 
 ## Quick Reference
@@ -55,6 +57,9 @@ Each step has a corresponding reference document:
 | The locked Codech closing section markup | `assets/codech-closing-section.html` |
 | Codech logo (PNG, white version) | `assets/codech-logo.png` |
 | Screenshot pipeline (Playwright runner) | `scripts/capture-screenshots.mjs` |
+| Share image template (1200×630, client-themed) | `assets/share-image-template.html` |
+| Favicon template (Codech logo on navy tile) | `assets/favicon-template.html` |
+| Render og-image.jpg + favicon.png | `scripts/render-share-image.mjs` |
 | Cloudflare deploy wrapper | `scripts/deploy.sh` |
 | Optional Basic Auth password middleware | `scripts/add-password.sh` |
 | Worked example — 4-module baseline | `examples/jy-global-reference.md` |
@@ -68,6 +73,7 @@ These elements use Codech identity regardless of client design system:
 2. **Confidentiality pill** in top utility bar — centred, navy chip with shield icon: `Confidential · [Proposal name] for [Client]`.
 3. **Mobile lightbox** UX — fit-to-screen default, tap outside / Esc / × to close. Pattern in `references/visual-idioms.md` §lightbox.
 4. **Desktop-recommended banner** — mobile-only navy strip telling the reader the proposal is best viewed on desktop and that app screens appear as tap-to-enlarge images. Default-on for every proposal; markup in `references/proposal-anatomy.md` §02b.
+5. **Share image + favicon** — every deployed proposal ships `og-image.jpg` (1200×630 JPEG, under 300 KB, client-themed card with the Codech sign-off), `favicon.png` (Codech logo on a navy tile) and the REQUIRED share block in `<head>` with absolute `https://` URLs. Without them, WhatsApp shows the white Codech logo on a white tile. Spec: `references/share-image.md`.
 
 Everything else (hero, modules, architecture, scope, pricing) is themed per the client's design system.
 

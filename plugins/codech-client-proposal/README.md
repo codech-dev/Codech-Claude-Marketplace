@@ -2,21 +2,22 @@
 
 > A Claude Code skill that turns a Codech engagement into a deployed, client-shareable HTML proposal. Applies a per-client design system to the canonical proposal anatomy, captures prototype screenshots, deploys to Cloudflare Pages. The delivery layer of the Codech client engagement.
 
-**Version:** 1.0.0 · **License:** MIT · **Status:** Production
+**Version:** 1.1.0 · **License:** MIT · **Status:** Production
 
 ---
 
 ## What this skill does
 
-A 6-step workflow that takes you from "design system + prototype HTML in hand" to "deployed `*.pages.dev` URL ready to send to the client" — without leaving Claude Code.
+A 7-step workflow that takes you from "design system + prototype HTML in hand" to "deployed `*.pages.dev` URL ready to send to the client" — without leaving Claude Code.
 
 ```
 1. DISCOVER → check for design-system.md; if missing, offer /codech-mockup-design
 2. GATHER   → client name, industry, deliverables, pricing model, timeline
 3. BUILD    → generate proposal.html applying design tokens + canonical sections
 4. CAPTURE  → (optional) Playwright screenshots of prototype-app/*.html for mobile lightbox
-5. DEPLOY   → wrangler pages create + deploy → return *.pages.dev URL
-6. HANDOFF  → give user the URL + redeploy command + project structure
+5. SHARE    → (required) og-image.jpg + favicon.png from the templates; fill the <head> share block
+6. DEPLOY   → wrangler pages create + deploy → return *.pages.dev URL; check og:image returns 200
+7. HANDOFF  → give user the URL + redeploy command + project structure
 ```
 
 ## When the skill triggers
@@ -24,10 +25,11 @@ A 6-step workflow that takes you from "design system + prototype HTML in hand" t
 | You say | Skill activates |
 |---|---|
 | "Build a proposal" / "draft a client proposal" | Step 1 onwards |
-| "Deploy the proposal" / "Cloudflare Pages proposal" | Step 5 |
+| "Deploy the proposal" / "Cloudflare Pages proposal" | Steps 5-6 |
+| "The WhatsApp / LinkedIn preview shows no image" | Step 5 (share image) |
 | "Make a proposal site" / "package as proposal" | Full workflow |
 | "Capture mockup screenshots for the proposal" | Step 4 |
-| "Add password protection" | Optional Basic Auth middleware |
+| "Add password protection" | Optional Basic Auth middleware (for expiry + tracking + password together, use `codech-project-superpower`'s protected share) |
 | (a `design-system.md` and `prototype-app/*.html` are detected) | Step 1 onwards |
 
 ## What you get out of the box
@@ -36,6 +38,7 @@ A 6-step workflow that takes you from "design system + prototype HTML in hand" t
 |---|---|---|
 | `proposal.html` | Single-file HTML, Tailwind CDN + Phosphor + Manrope | Your project root |
 | `screenshots/*.png` | Captured prototype mockups (for mobile lightbox) | `screenshots/` folder |
+| `og-image.jpg` + `favicon.png` | 1200×630 link-preview card (client-themed, Codech sign-off) + Codech favicon tile | Your project root, rendered by `scripts/render-share-image.mjs` |
 | `_deploy/` | Ready-to-upload Cloudflare Pages folder | Your project root |
 | Live `*.pages.dev` URL | Public, shareable proposal site | Cloudflare Pages |
 | Redeploy command | One-liner for future edits | Your terminal |

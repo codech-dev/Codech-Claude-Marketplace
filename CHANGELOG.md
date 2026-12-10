@@ -86,6 +86,17 @@ Initial release. Productizes the Coway agent-site build arc (taste-skill design 
 
 ## codech-client-proposal
 
+### [1.1.0] — 2026-12-11
+
+Syncs the repo with the installed skill, which had been improved locally on 2026-10-13 but never pushed.
+
+**Added:**
+- Step 5 SHARE (now a 7-step workflow): every deployed proposal ships `og-image.jpg` (1200×630, under 300 KB, client-themed card with the Codech sign-off) and `favicon.png` (Codech logo on a navy tile), so WhatsApp / LinkedIn / email previews never show a blank white tile
+- `references/share-image.md`, `assets/share-image-template.html`, `assets/favicon-template.html`, `scripts/render-share-image.mjs`
+- REQUIRED `<head>` share block in `assets/proposal-skeleton.html` (absolute `og:image` / `og:url`, Twitter card, icons)
+- `scripts/deploy.sh` refuses to deploy without `og-image.jpg`, `favicon.png` and an absolute `og:image` tag, and warns above 300 KB
+- `references/cloudflare-deploy.md`: note to use `codech-project-superpower`'s protected share when a password is needed together with expiry and tracking
+
 ### [1.0.0] — 2026-06-28
 
 Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 2026).
