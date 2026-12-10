@@ -120,6 +120,22 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 
 ## codech-project-superpower
 
+### [1.2.0] — 2026-12-11
+
+Track B prototypes and small-lead sizing, from the Campaign Content Hub pre-sales lead (HK agency, 2026-12): a React/shadcn-style prototype of a public microsite was rejected as "too plain, AI slop"; the rebuild with the taste skill and Codex imagegen photography was accepted and shared as a protected link. Backward-compatible: Track A (React app UI) and Phases 1–3, 5 are unchanged.
+
+**Added:**
+- `SKILL.md` Engagement Size section: pre-sales lead / standard / large, with what to produce at each size (compact proposal and no Phase 3 for small leads)
+- `SKILL.md` §4.0 prototype tracks (A app UI, B experience), §4.4 Track B workflow (design-taste-frontend Design Read + dials, archive previous versions, Codex imagegen batch, distinct layout families, working interactions, prototype controls panel, honest placeholder labels, taste Pre-Flight), §4.5 browser verification on desktop and mobile, §4.6 protected client share
+- `templates/experience-prototype-html.md` — Track B locks, skeleton and section patterns (photo hero, accordion slider, theatre player, scroll-lit quote, name list + sticky portrait, bento with tilt, timeline + .ics), working-interaction table, controls panel, admin overlay, pre-hand-over checks
+- `recipes/codex-imagegen-batch.md` — parallel one-image-per-call Codex batch, LOOK/PORT prompt lines, faceless content stills vs consistent portrait sets
+- `recipes/protected-share-build.md` — prototype at `/` + proposal at `/proposal` + PDF on one expiring, tracked Cloudflare Pages link; tracked-link creation via curl
+- `recipes/proposal-build-pipeline.md` — Markdown → A4 HTML → PDF → contact sheet, flow pagination with targeted breaks
+- `scripts/`: `build_proposal.py`, `export_pdf.sh`, `contact_sheet.py`, `run-imagegen.example.sh`, `to_webp.py`, `share-build.example.mjs`, `og-share-image.example.html`, `make_favicon.py`
+- `templates/proposal-structure.md` Compact mode (19 sections kept, N/A in one line, Content Intake for §9, quotation in §12, no internal files, honest relevant-work appendix)
+- `gotchas.md`: Track B (class-name collision, `[hidden]` override, 3-line hero, clipped mobile actions, off-accent buttons, YouTube on `file://`, no H.264 in Playwright, MCP screenshot paths), share build (inline JS not obfuscated, secret CR/LF), proposal build (page-per-section PDFs, front-matter colons)
+- New trigger phrases (lead proposal + prototype, landing/campaign prototype, "rework the plain prototype", "share it with the client"), approval gate 8 (explicit go-ahead before publishing a share link)
+
 ### [1.1.0] — 2026-06-29
 
 Phase 5 — Production Development extension. The skill now carries an approved pre-dev package through into a shipping production codebase, not just to the prototype. Backward-compatible: Phases 1–4 are unchanged.

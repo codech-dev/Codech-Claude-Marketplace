@@ -1,6 +1,6 @@
 ---
 name: codech-project-superpower
-description: Use when starting any new client or internal software project that needs a complete pre-development deliverable set OR when transitioning an approved pre-dev package into production development. Triggers on phrases like "generate a project proposal", "scope this project", "draft the FSD/SAD/TDD/SRS", "build a PoC prototype", "convert proposal to HTML/PDF", "analyze these requirement docs", "we are ready to proceed development", "scaffold the monorepo", "author the master implementation plan", or when a "Requirements doc" folder OR a `docs/` folder with FSD/SAD/TDD/SRS is present. Orchestrates docx reading, brainstorming, ui-ux-pro-max, and the superpowers writing-plans/executing-plans/finishing-a-development-branch skills to take raw requirements through proposal → pre-dev docs → interactive prototype → production codebase.
+description: Use when starting any new client or internal software project that needs a complete pre-development deliverable set OR when transitioning an approved pre-dev package into production development. Triggers on phrases like "generate a project proposal", "scope this project", "draft the FSD/SAD/TDD/SRS", "build a PoC prototype", "convert proposal to HTML/PDF", "analyze these requirement docs", "we are ready to proceed development", "scaffold the monorepo", "author the master implementation plan", or "build the proposal and prototype for this lead", "prototype the landing page / campaign site / microsite", "share the proposal link with the client", or when a "Requirements doc" folder OR a `docs/` folder with FSD/SAD/TDD/SRS is present. Orchestrates docx reading, brainstorming, ui-ux-pro-max, design-taste-frontend (taste skill) + Codex imagegen for premium marketing-style prototypes, the protected Cloudflare share, and the superpowers writing-plans/executing-plans/finishing-a-development-branch skills to take raw requirements through proposal → pre-dev docs → interactive prototype → production codebase.
 ---
 
 # Codech Project Superpower
@@ -65,6 +65,18 @@ digraph phases {
 ```
 
 **Phases are gated.** Do not advance past the proposal until the user explicitly approves. The proposal IS the scope contract. Do not enter Phase 5 without an accepted FSD + SAD + TDD + SRS + Prototype.
+
+## Engagement Size: Scale the Deliverables
+
+Not every engagement is an ERP. Size the package to the deal before Phase 2, say which size you picked in one line, and let the user correct you.
+
+| Size | Typical signal | Proposal | Phase 3 docs | Prototype |
+|---|---|---|---|---|
+| **Pre-sales lead / small one-off** | Freelance-platform brief, one page or microsite, budget under ~RM 15k / HK$ 30k, 1–3 weeks | **Compact mode** (`templates/proposal-structure.md` §Compact): all 19 sections, N/A ones in one line, sections flow instead of one per page, quotation in §12. About 20–25 pages. | **Skip.** The proposal's module tables (feature IDs) are the spec. | Track B for anything public-facing (§4.0). Shared via protected link (§4.6). |
+| **Standard project** | Multi-module system, 1–3 months | Full 19 sections | FSD + SRS; SAD/TDD if infra or integrations are non-trivial | Track A (Option B Journey Tour), Track B for public pages |
+| **Large engagement** | ERP, regulated data, several personas, Phase 5 planned | Full, bilingual if the locale asks for it | All four, full traceability | Track A Option B or C |
+
+Writing 40 pages and four spec documents for a HK$ 10k microsite wastes the margin and buries the reader. Going compact is a sizing decision, not a shortcut: every section still exists.
 
 ---
 
@@ -163,6 +175,8 @@ Use `recipes/pdf-export.md` — applies these settings every time:
 - `--virtual-time-budget=15000` to allow Google Fonts to load
 - Use a temp Chrome profile per export (`--user-data-dir=...`) to avoid locks
 
+**Fastest path (MD stays the source):** `recipes/proposal-build-pipeline.md` — `scripts/build_proposal.py` turns `Project_Proposal.md` into the A4 HTML (cover, TOC, components, SVG placeholders), `scripts/export_pdf.sh` prints the PDF, `scripts/contact_sheet.py` renders all pages on one sheet so you can spot stranded headings and empty pages before showing anyone.
+
 ### 2.5 Bilingual handling
 
 If primary language is non-English:
@@ -221,6 +235,19 @@ Every significant architectural choice gets an ADR in SAD §13 or a referenced s
 
 ## Phase 4 — PoC Prototype
 
+### 4.0 Pick the prototype track first
+
+Two kinds of prototype, two different toolchains. Pick before scoping.
+
+| Track | Use when the deliverable is… | Stack | Design method |
+|---|---|---|---|
+| **A — App UI** | An operator tool: ERP, POS, dashboard, admin, portal, multi-screen workflow | Single-file React + Tailwind + Framer Motion (`templates/poc-prototype-html.md`) | `ui-ux-pro-max` + shadcn language |
+| **B — Experience** | Something a buyer or the public looks at: landing page, campaign microsite, event or content hub, brand site, product launch page, portfolio | Single-file vanilla HTML/CSS/JS (`templates/experience-prototype-html.md`) | **`design-taste-frontend`** + **Codex imagegen** photography |
+
+Rules of thumb:
+- If the client will judge it by "does it look and feel premium", it is Track B. A plain Track A build of a marketing page reads as AI slop (rejected on the Campaign Hub lead, 2026-12; Track B was accepted).
+- A project can need both: Track B for the public site, Track A for its admin. In a Track B prototype, a light admin overlay (sign-in, editor, table, CSV export) is enough; do not build a second app.
+
 ### 4.1 Scoping (use brainstorming skill)
 
 Invoke `superpowers:brainstorming` to scope the prototype. Offer 3 options:
@@ -233,7 +260,9 @@ Invoke `superpowers:brainstorming` to scope the prototype. Offer 3 options:
 
 Default recommendation: **Option B**. Recommend C only if client explicitly wants comprehensive review of all screens.
 
-### 4.2 Design system (use ui-ux-pro-max skill)
+For **Track B** the page itself is the scope: build the full page plus every interaction the brief names (forms, players, gated content) and a light admin if the brief mentions editing or exports. If the user prefers momentum over questions, state the scope in one line and proceed.
+
+### 4.2 Track A — design system (use ui-ux-pro-max skill)
 
 Invoke `ui-ux-pro-max:ui-ux-pro-max` to confirm:
 - Color palette consistent with proposal brand
@@ -241,7 +270,7 @@ Invoke `ui-ux-pro-max:ui-ux-pro-max` to confirm:
 - Component design language (shadcn is the default)
 - Animation budget (where Framer Motion adds value)
 
-### 4.3 Build the prototype
+### 4.3 Track A — build the prototype
 
 Single-file HTML at project root: `Prototype.html`. Architecture documented in `templates/poc-prototype-html.md`. Key technical decisions:
 
@@ -253,7 +282,52 @@ Single-file HTML at project root: `Prototype.html`. Architecture documented in `
 - **Sample data** with locale-appropriate names (Hong Kong farm names for an HK ag project, generic names for SaaS, etc.).
 - **AI chatbot widget** if the proposal includes AI — scripted streaming conversation, not real LLM call.
 
-### 4.4 Gotchas reference
+### 4.4 Track B — taste + Codex imagegen workflow
+
+The workflow that produced the accepted Campaign Hub prototype. Follow it in order; details and code live in `templates/experience-prototype-html.md` and `recipes/codex-imagegen-batch.md`.
+
+1. **Invoke `design-taste-frontend`** (the taste skill) and read it fully. Do what it asks before any code:
+   - one-line **Design Read**: "Reading this as: <page kind> for <audience>, with a <vibe> language, leaning toward <aesthetic>";
+   - set the three dials (`DESIGN_VARIANCE`, `MOTION_INTENSITY`, `VISUAL_DENSITY`) from the brief;
+   - pick a theme lock (one theme, one accent, one radius rule) and a non-default typeface (Geist + Geist Mono is a good start; not Inter as the default).
+2. **Archive** any previous version to `_archive/Prototype-vN.html` before rewriting. Never overwrite a version the user has seen.
+3. **Generate the imagery with Codex imagegen** (`recipes/codex-imagegen-batch.md`). Start it in the background right after the Design Read; write the page while it renders (about 2 minutes for 13 images in parallel). Typical set:
+   - 1 hero scene, 16:9, with dark negative space on the side where the headline sits;
+   - one 16:9 still per content item (episode, product, service), **faceless or back-turned**, so stills never contradict the portraits;
+   - head-and-shoulders portraits, 4:5, with **one shared backdrop and lighting line** in every prompt so the set looks like one shoot.
+   Convert to WebP (hero ≤ 2000 px, stills ≤ 1600 px, portraits ≤ 900 px), check a contact sheet, and only then wire them in.
+4. **Compose with distinct layout families.** No two sections share a layout. Proven set (pick what the content needs, not all of them):
+   - full-bleed photo hero, headline max 2 lines, sub-copy ≤ 20 words, 2 CTAs;
+   - accordion image slider for 3–6 items (hover or arrow keys widen one panel);
+   - theatre overlay for video (page dims, player + takeaways + episode strip);
+   - scroll-lit pull quote (words light up as it scrolls through);
+   - name list with a sticky crossfading portrait preview (cards on mobile);
+   - bento grid with tilt-on-hover covers for downloads;
+   - timeline with a real `.ics` calendar download.
+5. **Make every brief requirement actually work**, client-side: validation and error states, consent checkboxes, real downloads (PDF blob, CSV, ICS), deep links (`#episode-2`), localStorage persistence. A button that does nothing is a broken prototype.
+6. **Add the Prototype controls panel** (bottom-right pill): accent/theme swap ("from the guidelines"), option switches for undecided scope (e.g. Marketo vs native form), a live log of what tracking/integrations would receive, "Open admin", "Reset demo". It sells decisions the client still has to make.
+7. **Label the placeholders honestly**: "placeholder brand" next to the logo, and a footer line saying people, companies and imagery are fictional and AI-generated.
+8. **Run the taste Pre-Flight** (its section 14) and the project checks: zero em/en dashes on the page, one accent, ≤ 1 eyebrow per 3 sections, no CTA wraps at desktop, hero fits the viewport.
+
+### 4.5 Verify in a real browser (both tracks)
+
+Never hand over a prototype you have not watched work. Serve the folder over HTTP (YouTube and other embeds fail on `file://`), then with Playwright:
+
+| Check | How |
+|---|---|
+| Console | No errors at load or after each flow (third-party player noise excepted) |
+| Desktop | 1440×900 viewport + full-page capture; reveal-on-scroll classes forced on for the capture |
+| Mobile | 390×844 full page; `document.documentElement.scrollWidth` must not exceed the viewport |
+| Flows | Click through every CTA: open/close overlays, submit a form with a bad then a good value, switch options, admin sign-in + edit + export |
+| Hero | Measure headline lines (`height / line-height ≤ 2`) and that the CTAs sit above the fold |
+
+Look at every screenshot before claiming done. Fix and re-shoot; the Campaign Hub needed five rounds of small fixes (class collision, `[hidden]` override, mobile overflow, clipped action rows, off-accent buttons).
+
+### 4.6 Share with the client (protected link)
+
+When the user approves sending, publish the proposal and prototype together as a protected, tracked, expiring Cloudflare Pages link: `recipes/protected-share-build.md` (wraps `codech-mockup-design`'s `protected-share.md` toolkit and `codech-client-proposal`'s share-image rules). The prototype is served at `/` with a "Proposal" pill; the proposal HTML at `/proposal` with a PDF download. Publishing is outward-facing: get an explicit go-ahead first.
+
+### 4.7 Gotchas reference
 
 **Always** review `gotchas.md` BEFORE building. Common silent-failure traps:
 - JSX in `<script type="module">` renders blank without Babel
@@ -261,6 +335,8 @@ Single-file HTML at project root: `Prototype.html`. Architecture documented in `
 - `:first-of-type` matches every section, not the first
 - Right-aligned flex clusters need `ml-auto`, not `flex-1` on the sibling
 - Stat cards split mid-height without `page-break-inside: avoid`
+- Track B: a state class that reuses a layout class name (`.acc` on words vs the `.acc` accordion) silently breaks layout
+- Track B: `display:grid/flex` on an element overrides the `hidden` attribute; add `[hidden]{display:none!important}`
 
 ---
 
@@ -454,7 +530,11 @@ This skill orchestrates the following — invoke when needed:
 |---|---|---|
 | `docx` | Reading and creating Word documents | 1, 2 (output) |
 | `superpowers:brainstorming` | Scoping the prototype options + Phase 5 sub-plan scoping | 4, 5 |
-| `ui-ux-pro-max:ui-ux-pro-max` | Design system confirmation | 4 |
+| `ui-ux-pro-max:ui-ux-pro-max` | Design system confirmation (Track A) | 4 |
+| `design-taste-frontend` (taste skill, `Leonxlnx/taste-skill`) | Design Read, dials, anti-slop rules and Pre-Flight for Track B prototypes. Install: `npx skills add Leonxlnx/taste-skill` | 4 |
+| Codex CLI `image_gen` (no skill to invoke; see `recipes/codex-imagegen-batch.md`) | Photography for Track B: hero, content stills, portrait sets. Needs `codex` on PATH, signed in to ChatGPT Plus or higher | 4 |
+| Playwright (MCP or local) | Browser verification of every prototype (§4.5), PDF page checks | 2, 4 |
+| `codech-client-proposal` / `codech-mockup-design` (`references/protected-share.md`) | Share image rules and the protected-share toolkit used by `recipes/protected-share-build.md` | 4 |
 | `superpowers:writing-plans` | Authoring the Master Plan + every Phase 5 sub-plan | 5 |
 | `superpowers:executing-plans` | Inline execution of sub-plans (checkpoint-based) | 5 |
 | `superpowers:subagent-driven-development` | Fresh-subagent-per-task execution of sub-plans (preferred for long plans) | 5 |
@@ -480,6 +560,15 @@ At project root (do not nest in subfolders unless user requests):
 ├── Technical_Design_Document.md
 ├── Software_Requirements_Specification.md
 ├── Prototype.html
+├── assets/                               # Track B
+│   ├── gen/                              # Codex run.sh + raw PNGs + logs (keep, for regeneration)
+│   └── img/                              # web-ready WebP used by Prototype.html
+├── _archive/                             # previous prototype versions (Prototype-v1.html …)
+├── _build/                               # proposal build script, PDF export, screenshots
+├── share/                                # protected client link (recipes/protected-share-build.md)
+│   ├── tools/                            # build.mjs, protect-build.mjs, sites.json, stats-key.txt (gitignored)
+│   ├── og-image.jpg  favicon.png
+│   ├── deploy/   (readable, never deployed)   dist/   (deployed)
 └── docs/
     └── superpowers/specs/
         └── YYYY-MM-DD-poc-prototype-design.md
@@ -524,10 +613,15 @@ When Phase 5 begins, the production codebase typically lives in a sibling folder
 | `gotchas.md` | Battle-tested pitfalls — READ BEFORE EVERY PHASE |
 | `templates/proposal-structure.md` | 19-section proposal structure + CSS conventions |
 | `templates/pre-dev-docs-structure.md` | FSD/SAD/TDD/SRS templates with ID schemes |
-| `templates/poc-prototype-html.md` | Single-file React prototype scaffold |
+| `templates/poc-prototype-html.md` | Track A: single-file React prototype scaffold |
+| `templates/experience-prototype-html.md` | Track B: single-file vanilla prototype (theme lock, section patterns, controls panel, admin overlay, real downloads) |
 | `templates/master-plan-structure.md` | Phase 5 Master Implementation Plan structure (11 mandatory sections) |
 | `recipes/pdf-export.md` | Chrome headless export commands |
 | `recipes/architecture-diagram.md` | Inline SVG diagram conventions |
+| `recipes/proposal-build-pipeline.md` | Proposal MD → A4 HTML (python-markdown + SVG placeholders) → PDF → contact-sheet check |
+| `recipes/codex-imagegen-batch.md` | Parallel Codex imagegen batch for Track B photography, prompt recipes, WebP + contact sheet |
+| `scripts/` | `build_proposal.py`, `export_pdf.sh`, `contact_sheet.py` (proposal pipeline); `run-imagegen.example.sh`, `to_webp.py` (images); `share-build.example.mjs`, `og-share-image.example.html`, `make_favicon.py` (protected share). Copy the `.example` files into the project and edit their CONFIG |
+| `recipes/protected-share-build.md` | Publish proposal + prototype as one protected, tracked, expiring Cloudflare Pages link |
 | `recipes/pixel-diff-harness.md` | Phase 5 — cross-platform Playwright visual regression setup (stack-agnostic; assumes Playwright) |
 | `recipes/backend-crud-module-fastapi.md` | Phase 5 — **reference impl** of the CRUD pattern for FastAPI + SQLModel + Alembic. See SKILL §5.6 for the universal pattern. |
 | `recipes/field-level-encryption-python.md` | Phase 5 — **reference impl** of AES-256-GCM + AES-256-SIV via SQLAlchemy `TypeDecorator`. For other stacks, the algorithm choice is the same; the binding layer differs. |
@@ -547,6 +641,10 @@ When Phase 5 begins, the production codebase typically lives in a sibling folder
 | "what documents should we prepare before development" | Phase 3 (all docs) |
 | "build a PoC prototype" / "design the UI" | Phase 4 |
 | "I want to see the screens" | Phase 4 |
+| "build the proposal and prototype for this lead" (freelance brief, small job) | Phase 1 + 2 (compact) + 4 Track B |
+| "prototype the landing page / campaign site / microsite" | Phase 4 Track B |
+| "the prototype looks plain / AI slop, rework it" | Phase 4 Track B (archive first, §4.4) |
+| "share it with the client" / "send the link" | §4.6 protected share (after explicit go-ahead) |
 | "ready to proceed development" / "how should we plan the build" | Phase 5 (Master Plan) |
 | "scaffold the monorepo" / "set up the codebase" | Phase 5 sub-plan 01 (foundation) |
 | "add auth" / "wire up login" (with pre-dev docs present) | Phase 5 sub-plan 02 (auth) |
@@ -561,6 +659,7 @@ When Phase 5 begins, the production codebase typically lives in a sibling folder
 5. **Phase 5 entry** → confirm FSD + SAD + TDD + SRS + Prototype are all accepted before scaffolding any code
 6. **Phase 5 Master Plan** → user reviews + approves Master Plan before any sub-plan begins
 7. **Each Phase 5 sub-plan** → use `superpowers:finishing-a-development-branch` (tests green + pixel-diff clean + Master Plan §6.1/§6.2 updated) before starting the next sub-plan
+8. **Before publishing a share link** → explicit go-ahead from the user; prices in the proposal are recommendations until the user confirms them
 
 ### Common file size sanity check
 
@@ -572,7 +671,9 @@ When Phase 5 begins, the production codebase typically lives in a sibling folder
 | `Feature_Scope_Document.md` | ~700–1,000 lines |
 | `Technical_Design_Document.md` | ~1,200–1,800 lines |
 | `Software_Requirements_Specification.md` | ~1,000–1,500 lines |
-| `Prototype.html` | ~2,000–3,500 lines (single file with all components) |
+| `Prototype.html` (Track A) | ~2,000–3,500 lines (single file with all components) |
+| `Prototype.html` (Track B) | ~900–1,400 lines + 10–15 WebP images (40–130 KB each) |
+| Compact proposal PDF | 20–25 pages, ~1.2 MB |
 | Phase 5 `docs/Implementation_Master_Plan.md` | ~400–800 lines |
 | Phase 5 sub-plan (foundation) | ~600–1,200 lines (20–25 tasks) |
 | Phase 5 sub-plan (auth) | ~400–800 lines (12–18 tasks) |
@@ -595,6 +696,11 @@ If any output is dramatically smaller, you may have cut corners. Review against 
 | Forgetting Babel Standalone in prototype | Page renders blank with no error in console (because the script never parses) |
 | Not pre-connecting to Google Fonts in CJK docs | First-paint flash with system fonts |
 | Re-running Chrome export with same profile | File lock error; always use temp profile |
+| Building a public-facing page with Track A defaults (React + shadcn, Inter, cards) | Reads as AI slop. Use Track B: taste skill + Codex photography (§4.4) |
+| Hand-drawn "fake screenshot" divs or initials avatars instead of images | Generate real images with Codex imagegen; faceless stills + consistent portrait set |
+| Handing over without a browser check | Run §4.5 on desktop and mobile; look at every screenshot |
+| Full ERP-sized package for a small lead | Size it first (Engagement Size table); compact proposal, no Phase 3 |
+| Deploying `share/deploy/` or publishing before the user approves | Deploy only `share/dist/`; ask first |
 
 ---
 

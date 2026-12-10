@@ -249,6 +249,25 @@ For data-migration-heavy projects, add:
 For compliance-heavy projects, add:
 - **Appendix F: Compliance Checklist** (per-regulation mapping)
 
+## Compact mode (pre-sales leads and small one-off jobs)
+
+Use when SKILL.md's Engagement Size table says "Pre-sales lead / small one-off" (one page or microsite, a few weeks, a modest budget). Worked example: the Campaign Content Hub proposal, 24 pages, HK$ 9,800.
+
+| Rule | Detail |
+|---|---|
+| Same 19 sections, same numbering | The client (or their client) still gets a complete scope contract |
+| N/A sections in one line | §8 Hardware: "Not applicable. The project needs no hardware." §9 becomes **Content Intake** (what the client supplies, by which day) instead of Data Migration |
+| Sections flow | No page break per section; add breaks only where a heading would be stranded (`recipes/proposal-build-pipeline.md`) |
+| Quotation lives in §12 | §12 "Deliverables & Quotation": a deliverables table (D1-D10) then a quotation table with one bold one-off total, optional extras (upkeep per month, platform fees at cost, extra revision rounds) and payment + ownership terms |
+| Timeline in days, not weeks | Gantt over working days; milestone for the staging URL |
+| Executive summary leads with the decision | 3 short paragraphs, six stat cards, a callout with the price |
+| Pending items stay honest | Every open question from the brief, mapped to the feature IDs it affects and the day it is needed |
+| Appendix F: relevant work | Two or three live URLs that match the brief; never claim experience you do not have (no "Marketo expert" without a live example) |
+| No internal files | Do not list internal analysis files or chat notes under Reference documents |
+| Language | Write the language the end reader needs: an English site for a multinational brand gets an English proposal even if the agency briefed in Chinese; offer a translated version |
+
+Prices are the user's call: put the recommended figure in the proposal, and say clearly in the hand-over message that it is a recommendation awaiting confirmation.
+
 ## Quality bar
 
 Before considering the proposal "done":
