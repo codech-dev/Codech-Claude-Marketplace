@@ -8,6 +8,6 @@ This plugin provides the `codech-mockup-design` skill for structured design idea
 
 ## Dependencies
 
-- **`ui-ux-pro-max` skill** — Required for design intelligence queries (color palettes, font pairings, UX patterns). Install separately.
-- **Python 3** — Required by ui-ux-pro-max's search scripts.
+- **`design-taste-frontend` skill (taste skill)** — Required for the Phase 1 design direction (Design Read, dials, design-system map, palette and type rules). Install: `npx skills add Leonxlnx/taste-skill`. Replaces the retired `ui-ux-pro-max`.
+- **Python 3** — Used by the imagegen helper scripts.
 - **Internet connection** — For Tailwind CDN and Google Fonts in showcase HTML files.

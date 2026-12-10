@@ -2,7 +2,7 @@
 
 > A Claude Code skill that turns raw requirement docs into a complete pre-development deliverable set — proposal → FSD/SAD/TDD/SRS → interactive prototype — and then carries the approved package through into production development. The Codech client-engagement workflow, end to end, packaged.
 
-**Version:** 1.2.0 · **License:** MIT · **Status:** Production
+**Version:** 1.3.0 · **License:** MIT · **Status:** Production
 
 ---
 
@@ -124,8 +124,7 @@ This skill orchestrates these — they activate automatically when needed:
 |---|---|---|
 | `docx` | Reading `.docx` requirement files; producing Word output | 1, 2 |
 | `superpowers:brainstorming` | Scoping the prototype options (A/B/C) + Phase 5 sub-plan scoping | 4, 5 |
-| `ui-ux-pro-max:ui-ux-pro-max` | Design system confirmation (Track A) | 4 |
-| `design-taste-frontend` (taste skill) | Design Read, dials, anti-slop rules, Pre-Flight (Track B) | 4 |
+| `design-taste-frontend` (taste skill) | Design direction for every prototype: Design Read, dials, design-system map, anti-slop rules, Pre-Flight (Track B fully, Track A in app-UI mode). Replaces `ui-ux-pro-max`, retired 2026-12 | 4 |
 | Codex CLI `image_gen` | Track B photography (hero, content stills, portrait sets) | 4 |
 | Playwright (MCP or local) | Browser verification of prototypes, PDF checks | 2, 4 |
 | `codech-mockup-design` / `codech-client-proposal` | Protected-share toolkit and share-image rules | 4 |
@@ -136,8 +135,8 @@ This skill orchestrates these — they activate automatically when needed:
 
 Make sure these are also installed in your Claude Code setup (most are bundled or available via separate plugins).
 
-**Track B prerequisites:**
-- Taste skill: `npx skills add Leonxlnx/taste-skill` (installs `design-taste-frontend` and its siblings).
+**Prototype prerequisites:**
+- Taste skill (both tracks): `npx skills add Leonxlnx/taste-skill` (installs `design-taste-frontend` and its siblings). `ui-ux-pro-max` is no longer used.
 - Codex CLI on PATH and signed in to a ChatGPT plan with image generation (Plus or higher): `codex --version`.
 - Python 3 with `markdown pymupdf pillow` for the proposal pipeline; Node 20+ and `wrangler` (logged in to the Codech Cloudflare account) for the protected share.
 
@@ -170,7 +169,7 @@ Claude: [generates FSD → SAD → TDD → SRS in order, maintaining traceabilit
 You: Now build a PoC prototype, full module tour.
 
 Claude: [invokes brainstorming for scope confirmation]
-        [invokes ui-ux-pro-max for design system]
+        [invokes design-taste-frontend in app-UI mode: Design Read, dials, shadcn-style system]
         [builds Prototype.html with all screens + chatbot widget]
 
 You: New lead from a freelance platform: a one-page campaign microsite, HK$ 8-10k.

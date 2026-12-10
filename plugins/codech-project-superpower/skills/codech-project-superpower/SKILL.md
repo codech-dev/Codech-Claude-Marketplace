@@ -1,6 +1,6 @@
 ---
 name: codech-project-superpower
-description: Use when starting any new client or internal software project that needs a complete pre-development deliverable set OR when transitioning an approved pre-dev package into production development. Triggers on phrases like "generate a project proposal", "scope this project", "draft the FSD/SAD/TDD/SRS", "build a PoC prototype", "convert proposal to HTML/PDF", "analyze these requirement docs", "we are ready to proceed development", "scaffold the monorepo", "author the master implementation plan", or "build the proposal and prototype for this lead", "prototype the landing page / campaign site / microsite", "share the proposal link with the client", or when a "Requirements doc" folder OR a `docs/` folder with FSD/SAD/TDD/SRS is present. Orchestrates docx reading, brainstorming, ui-ux-pro-max, design-taste-frontend (taste skill) + Codex imagegen for premium marketing-style prototypes, the protected Cloudflare share, and the superpowers writing-plans/executing-plans/finishing-a-development-branch skills to take raw requirements through proposal → pre-dev docs → interactive prototype → production codebase.
+description: Use when starting any new client or internal software project that needs a complete pre-development deliverable set OR when transitioning an approved pre-dev package into production development. Triggers on phrases like "generate a project proposal", "scope this project", "draft the FSD/SAD/TDD/SRS", "build a PoC prototype", "convert proposal to HTML/PDF", "analyze these requirement docs", "we are ready to proceed development", "scaffold the monorepo", "author the master implementation plan", or "build the proposal and prototype for this lead", "prototype the landing page / campaign site / microsite", "share the proposal link with the client", or when a "Requirements doc" folder OR a `docs/` folder with FSD/SAD/TDD/SRS is present. Orchestrates docx reading, brainstorming, design-taste-frontend (taste skill, for every prototype) + Codex imagegen for premium marketing-style prototypes, the protected Cloudflare share, and the superpowers writing-plans/executing-plans/finishing-a-development-branch skills to take raw requirements through proposal → pre-dev docs → interactive prototype → production codebase.
 ---
 
 # Codech Project Superpower
@@ -241,7 +241,7 @@ Two kinds of prototype, two different toolchains. Pick before scoping.
 
 | Track | Use when the deliverable is… | Stack | Design method |
 |---|---|---|---|
-| **A — App UI** | An operator tool: ERP, POS, dashboard, admin, portal, multi-screen workflow | Single-file React + Tailwind + Framer Motion (`templates/poc-prototype-html.md`) | `ui-ux-pro-max` + shadcn language |
+| **A — App UI** | An operator tool: ERP, POS, dashboard, admin, portal, multi-screen workflow | Single-file React + Tailwind + Framer Motion (`templates/poc-prototype-html.md`) | `design-taste-frontend` in app-UI mode (§4.2) + shadcn-style language |
 | **B — Experience** | Something a buyer or the public looks at: landing page, campaign microsite, event or content hub, brand site, product launch page, portfolio | Single-file vanilla HTML/CSS/JS (`templates/experience-prototype-html.md`) | **`design-taste-frontend`** + **Codex imagegen** photography |
 
 Rules of thumb:
@@ -262,13 +262,14 @@ Default recommendation: **Option B**. Recommend C only if client explicitly want
 
 For **Track B** the page itself is the scope: build the full page plus every interaction the brief names (forms, players, gated content) and a light admin if the brief mentions editing or exports. If the user prefers momentum over questions, state the scope in one line and proceed.
 
-### 4.2 Track A — design system (use ui-ux-pro-max skill)
+### 4.2 Track A — design direction (use the taste skill, app-UI mode)
 
-Invoke `ui-ux-pro-max:ui-ux-pro-max` to confirm:
-- Color palette consistent with proposal brand
-- Typography (Noto Sans TC + Inter + JetBrains Mono is a good baseline)
-- Component design language (shadcn is the default)
-- Animation budget (where Framer Motion adds value)
+Invoke `design-taste-frontend` for every prototype; Track A uses it in **app-UI mode**. The taste skill itself says dashboards and dense product UI are outside its landing-page scope (its §13) and points to real design systems instead, so apply it like this:
+- **Design Read** in one line, as in Track B, but for operators: "Reading this as: <app kind> for <role>, with a <calm/dense/technical> language, leaning toward <system>".
+- **Pick the component language from its design-system map (§2.A)**: shadcn-style (default for SaaS, ERP, POS, portals), Carbon-style density for analytics, Fluent for Microsoft-adjacent tools. Reimplement its look in the single-file prototype; name the real package in the proposal for the production build.
+- **Dials**: `VISUAL_DENSITY` 6-9 (operators scan data), `MOTION_INTENSITY` 3-5 (feedback and state changes, no showpieces), `DESIGN_VARIANCE` 3-5.
+- **Keep its universal rules**: one accent and one palette, no AI-purple, not Inter by default (Noto Sans TC + a non-Inter sans for CJK projects), one icon family, full loading / empty / error states, form contrast, no em dashes, realistic locale data.
+- **Skip its landing-only rules** (hero stack, eyebrow quotas, marquees, image-first sections) on operator screens.
 
 ### 4.3 Track A — build the prototype
 
@@ -530,8 +531,7 @@ This skill orchestrates the following — invoke when needed:
 |---|---|---|
 | `docx` | Reading and creating Word documents | 1, 2 (output) |
 | `superpowers:brainstorming` | Scoping the prototype options + Phase 5 sub-plan scoping | 4, 5 |
-| `ui-ux-pro-max:ui-ux-pro-max` | Design system confirmation (Track A) | 4 |
-| `design-taste-frontend` (taste skill, `Leonxlnx/taste-skill`) | Design Read, dials, anti-slop rules and Pre-Flight for Track B prototypes. Install: `npx skills add Leonxlnx/taste-skill` | 4 |
+| `design-taste-frontend` (taste skill, `Leonxlnx/taste-skill`) | Design direction for every prototype: Design Read, dials, design-system map, anti-slop rules and Pre-Flight (Track B fully, Track A in app-UI mode §4.2). Install: `npx skills add Leonxlnx/taste-skill`. Replaces `ui-ux-pro-max`, retired 2026-12 | 4 |
 | Codex CLI `image_gen` (no skill to invoke; see `recipes/codex-imagegen-batch.md`) | Photography for Track B: hero, content stills, portrait sets. Needs `codex` on PATH, signed in to ChatGPT Plus or higher | 4 |
 | Playwright (MCP or local) | Browser verification of every prototype (§4.5), PDF page checks | 2, 4 |
 | `codech-client-proposal` / `codech-mockup-design` (`references/protected-share.md`) | Share image rules and the protected-share toolkit used by `recipes/protected-share-build.md` | 4 |

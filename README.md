@@ -10,8 +10,8 @@ A Claude Code [marketplace](https://docs.claude.com/en/docs/claude-code/plugin-m
 
 | Plugin | Version | Description |
 |---|---|---|
-| [`codech-project-superpower`](./plugins/codech-project-superpower) | `1.2.0` | End-to-end engagement workflow: requirements docs or a freelance brief → proposal (MD/HTML/PDF, compact mode for small leads) → FSD/SAD/TDD/SRS → interactive prototype (**Track A** app UI in React + Framer Motion; **Track B** public pages built with the taste skill and Codex imagegen photography, shared as a protected client link) → production development with prototype as pixel-diff contract |
-| [`codech-mockup-design`](./plugins/codech-mockup-design) | `1.5.0` | Structured design ideation and visual prototyping — design system documents (tokens, principles, accessibility rules) + self-contained HTML showcases. 7-axis differentiation, optional Framer Motion + shadcn/ui interactive prototypes |
+| [`codech-project-superpower`](./plugins/codech-project-superpower) | `1.3.0` | End-to-end engagement workflow: requirements docs or a freelance brief → proposal (MD/HTML/PDF, compact mode for small leads) → FSD/SAD/TDD/SRS → interactive prototype (**Track A** app UI in React + Framer Motion; **Track B** public pages built with the taste skill and Codex imagegen photography, shared as a protected client link) → production development with prototype as pixel-diff contract |
+| [`codech-mockup-design`](./plugins/codech-mockup-design) | `1.6.0` | Structured design ideation and visual prototyping — design system documents (tokens, principles, accessibility rules) + self-contained HTML showcases. 7-axis differentiation, optional Framer Motion + shadcn/ui interactive prototypes |
 | [`codech-client-proposal`](./plugins/codech-client-proposal) | `1.0.0` | Packages a Codech engagement into a deployed, client-shareable HTML proposal. Applies a per-client design system to the canonical proposal anatomy, captures prototype screenshots via Playwright, deploys to Cloudflare Pages with a `*.pages.dev` URL |
 | [`codech-web-builder`](./plugins/codech-web-builder) | `0.1.0` | Turn reference website(s) + a brand logo into a deployed site: vision-extracted palette, taste-skill design system + HTML prototype, then convert to WordPress or static and deploy |
 | [`codech-cinematic-web`](./plugins/codech-cinematic-web) | `1.0.0` | Cinematic marketing pages: a Three.js hero object with a screen-space atmosphere and a sticky one-swipe-per-panel scroll deck over full-bleed video, with a working reference implementation and measurement scripts |
@@ -86,10 +86,10 @@ Or when Claude detects a `Requirements doc/` folder in your project.
 
 | Track | For | Design method |
 |---|---|---|
-| A: App UI | ERP, POS, dashboards, portals | `ui-ux-pro-max` + single-file React, Tailwind, Framer Motion |
+| A: App UI | ERP, POS, dashboards, portals | `design-taste-frontend` in app-UI mode (dense, shadcn-style) + single-file React, Tailwind, Framer Motion |
 | B: Experience | Landing pages, campaign microsites, content hubs, launch pages | `design-taste-frontend` (taste skill) + Codex imagegen photography + single-file vanilla HTML, verified on desktop and mobile |
 
-Track B needs the taste skill (`npx skills add Leonxlnx/taste-skill`) and the Codex CLI signed in to a ChatGPT plan with image generation.
+Both tracks use the taste skill (`npx skills add Leonxlnx/taste-skill`); Track B also needs the Codex CLI signed in to a ChatGPT plan with image generation. `ui-ux-pro-max` is retired across the marketplace.
 
 See [`plugins/codech-project-superpower/README.md`](./plugins/codech-project-superpower/README.md) for the full skill documentation.
 
@@ -113,7 +113,7 @@ See [`plugins/codech-client-proposal/README.md`](./plugins/codech-client-proposa
 - _"Create a design system"_ / _"design 2-3 directions"_
 - _"What should the homepage look like?"_
 
-Requires the `ui-ux-pro-max` skill for the Phase 1 design intelligence queries.
+Requires the taste skill (`design-taste-frontend`, `npx skills add Leonxlnx/taste-skill`) for the Phase 1 design direction.
 
 See [`plugins/codech-mockup-design/README.md`](./plugins/codech-mockup-design/README.md) for the full skill documentation.
 

@@ -36,6 +36,11 @@ Initial release. Productizes the OTSO AI Hub portfolio build (landing Results ca
 
 ## codech-mockup-design
 
+### [1.6.0] — 2026-12-11
+
+**Changed:**
+- Retired the `ui-ux-pro-max` dependency. Phase 1 now uses the taste skill (`design-taste-frontend`, `npx skills add Leonxlnx/taste-skill`): brief signals, one Design Read and three dials per direction, a foundation from its design-system map, and its palette and typography rules. Python is still used by the imagegen helper scripts only.
+
 ### [1.4.2] — 2026-06-28
 
 Migrated into the central `codech-marketplace` from the standalone `codech-dev/codech-mockup-design` repo. This is the first release published through the central marketplace; version continues from the standalone's `package.json` (1.4.2) rather than resetting to 1.0.0.
@@ -119,6 +124,11 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 ---
 
 ## codech-project-superpower
+
+### [1.3.0] — 2026-12-11
+
+**Changed:**
+- Retired `ui-ux-pro-max`. Track A (app UI) now takes its design direction from the taste skill in **app-UI mode** (§4.2): an operator-focused Design Read, a component language picked from its design-system map (shadcn-style default), dense dials, its universal palette, type and state rules, and none of its landing-only rules. The taste skill is now the single design dependency for both prototype tracks.
 
 ### [1.2.0] — 2026-12-11
 
