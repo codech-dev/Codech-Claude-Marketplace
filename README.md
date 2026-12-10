@@ -10,12 +10,13 @@ A Claude Code [marketplace](https://docs.claude.com/en/docs/claude-code/plugin-m
 
 | Plugin | Version | Description |
 |---|---|---|
-| [`codech-project-superpower`](./plugins/codech-project-superpower) | `1.1.0` | End-to-end engagement workflow: requirements docs → bilingual proposal (MD/HTML/PDF) → FSD/SAD/TDD/SRS → interactive React prototype → production development with prototype as pixel-diff contract |
-| [`codech-mockup-design`](./plugins/codech-mockup-design) | `1.4.2` | Structured design ideation and visual prototyping — design system documents (tokens, principles, accessibility rules) + self-contained HTML showcases. 7-axis differentiation, optional Framer Motion + shadcn/ui interactive prototypes |
+| [`codech-project-superpower`](./plugins/codech-project-superpower) | `1.2.0` | End-to-end engagement workflow: requirements docs or a freelance brief → proposal (MD/HTML/PDF, compact mode for small leads) → FSD/SAD/TDD/SRS → interactive prototype (**Track A** app UI in React + Framer Motion; **Track B** public pages built with the taste skill and Codex imagegen photography, shared as a protected client link) → production development with prototype as pixel-diff contract |
+| [`codech-mockup-design`](./plugins/codech-mockup-design) | `1.5.0` | Structured design ideation and visual prototyping — design system documents (tokens, principles, accessibility rules) + self-contained HTML showcases. 7-axis differentiation, optional Framer Motion + shadcn/ui interactive prototypes |
 | [`codech-client-proposal`](./plugins/codech-client-proposal) | `1.0.0` | Packages a Codech engagement into a deployed, client-shareable HTML proposal. Applies a per-client design system to the canonical proposal anatomy, captures prototype screenshots via Playwright, deploys to Cloudflare Pages with a `*.pages.dev` URL |
 | [`codech-web-builder`](./plugins/codech-web-builder) | `0.1.0` | Turn reference website(s) + a brand logo into a deployed site: vision-extracted palette, taste-skill design system + HTML prototype, then convert to WordPress or static and deploy |
+| [`codech-cinematic-web`](./plugins/codech-cinematic-web) | `1.0.0` | Cinematic marketing pages: a Three.js hero object with a screen-space atmosphere and a sticky one-swipe-per-panel scroll deck over full-bleed video, with a working reference implementation and measurement scripts |
 | [`fintech-compliance-copy`](./plugins/fintech-compliance-copy) | `1.0.0` | Design, build, and keep regulator-safe a crypto / digital-asset / payment / fintech marketing website. Compliance baked in — disclaimers, unlaunched-service tagging, lawyer-approved wording |
-| [`codech-case-study`](./plugins/codech-case-study) | `1.0.1` | Portfolio workflow for shipped engagements: gather a portfolio asset pack (stats, brief, screenshots, prototype) from the finished project, then build a case study on the Codech landing site from one `case.json` — animated product demos, Results card, case-study page with embedded proposal + prototype, captioned film, guarded Cloudflare deploy |
+| [`codech-case-study`](./plugins/codech-case-study) | `1.12.0` | Portfolio workflow for shipped engagements: gather a portfolio asset pack (stats, brief, screenshots, prototype) from the finished project, then build a case study on the Codech landing site from one `case.json` — animated product demos, Results card, case-study page with embedded proposal + prototype, captioned film, guarded Cloudflare deploy |
 
 More plugins will be added over time.
 
@@ -73,9 +74,22 @@ Once installed, the skills activate automatically based on what you say.
 - _"Scope this project"_
 - _"Draft the FSD / SAD / TDD / SRS"_
 - _"Build a PoC prototype"_
+- _"Build the proposal and prototype for this lead"_ (small jobs get a compact proposal)
+- _"Prototype the landing page / campaign site / microsite"_
+- _"The prototype looks plain, rework it"_
+- _"Share it with the client"_ (protected, tracked, expiring link)
 - _"Convert the proposal to HTML and PDF"_
 
 Or when Claude detects a `Requirements doc/` folder in your project.
+
+**Two prototype tracks:**
+
+| Track | For | Design method |
+|---|---|---|
+| A: App UI | ERP, POS, dashboards, portals | `ui-ux-pro-max` + single-file React, Tailwind, Framer Motion |
+| B: Experience | Landing pages, campaign microsites, content hubs, launch pages | `design-taste-frontend` (taste skill) + Codex imagegen photography + single-file vanilla HTML, verified on desktop and mobile |
+
+Track B needs the taste skill (`npx skills add Leonxlnx/taste-skill`) and the Codex CLI signed in to a ChatGPT plan with image generation.
 
 See [`plugins/codech-project-superpower/README.md`](./plugins/codech-project-superpower/README.md) for the full skill documentation.
 
@@ -115,7 +129,9 @@ See [`plugins/codech-case-study/README.md`](./plugins/codech-case-study/README.m
 
 ### Composing plugins across an engagement
 
-The typical Codech engagement chains three plugins in sequence — each takes the previous plugin's output as its input:
+For a **small pre-sales lead** (a freelance brief, a one-page site), `codech-project-superpower` alone covers it: compact proposal, Track B prototype and a protected client link.
+
+For a **full engagement**, the typical Codech flow chains three plugins in sequence; each takes the previous plugin's output as its input:
 
 ```
 codech-project-superpower      codech-mockup-design           codech-client-proposal
@@ -184,8 +200,9 @@ Codech-Claude-Marketplace/
 │   │       └── codech-project-superpower/
 │   │           ├── SKILL.md          # Main orchestrator
 │   │           ├── gotchas.md        # Battle-tested fixes
-│   │           ├── templates/        # Document structures
-│   │           └── recipes/          # Reusable commands
+│   │           ├── templates/        # Document + prototype structures
+│   │           ├── recipes/          # Reusable commands
+│   │           └── scripts/          # Proposal build, PDF export, imagegen, share build
 │   └── codech-client-proposal/
 │       ├── .claude-plugin/
 │       │   └── plugin.json           # Plugin manifest
