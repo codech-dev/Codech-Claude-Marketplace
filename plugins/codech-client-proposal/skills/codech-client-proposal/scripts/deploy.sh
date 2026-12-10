@@ -11,6 +11,7 @@
 # Assumes:
 #   - wrangler is installed and authenticated
 #   - codech-logo.png exists in the same folder as PROPOSAL_FILE
+#   - og-image.jpg and favicon.png exist (REQUIRED; scripts/render-share-image.mjs)
 #   - screenshots/ folder (if any) exists in the same folder
 #
 set -euo pipefail
@@ -42,6 +43,24 @@ else
   echo "warning: codech-logo.png not found in current directory — closing section will 404"
 fi
 
+# REQUIRED: share image + favicon (references/share-image.md)
+for f in og-image.jpg favicon.png; do
+  if [[ -f "$f" ]]; then
+    cp "$f" _deploy/
+  else
+    echo "error: $f not found. Render it first: node scripts/render-share-image.mjs og --out=."
+    exit 1
+  fi
+done
+OG_BYTES=$(wc -c < og-image.jpg)
+if (( OG_BYTES >= 307200 )); then
+  echo "warning: og-image.jpg is $((OG_BYTES / 1024)) KB; WhatsApp may drop previews over 300 KB"
+fi
+if ! grep -q 'property="og:image" content="https://' _deploy/index.html; then
+  echo "error: index.html has no absolute og:image meta tag. Add the REQUIRED share block from assets/proposal-skeleton.html."
+  exit 1
+fi
+
 # Copy screenshots if folder exists
 if [[ -d "screenshots" ]]; then
   cp screenshots/*.png _deploy/screenshots/ 2>/dev/null || echo "  (no screenshots to copy)"
@@ -62,3 +81,4 @@ wrangler pages deploy _deploy \
 
 echo ""
 echo "✨ Production URL: https://$PROJECT_NAME.pages.dev"
+echo "   Link previews are cached per URL. If an older preview was already shared, send https://$PROJECT_NAME.pages.dev/?v=2"

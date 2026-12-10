@@ -10,6 +10,7 @@ Worked example: `examples/jy-global-reference.md`.
 
 | # | Section | Required? | When to include |
 |---|---|---|---|
+| 00 | `<head>` share block + share image | **Required** | Always — OG/Twitter tags, `og-image.jpg`, `favicon.png`. See `references/share-image.md` |
 | 01 | Utility bar (top strip) | **Required** | Always — holds the centred confidentiality pill |
 | 02 | Sticky section nav | Recommended | Whenever the proposal has 4+ scrolling sections |
 | 02b | Desktop-recommended banner | **Required** | Always — mobile-only strip; load-bearing whenever mockups image-swap on mobile |
@@ -225,5 +226,7 @@ Before declaring a proposal done:
 - [ ] "Not in this milestone" panel lists deferred items
 - [ ] Closing section uses Codech identity verbatim (logo, contacts, WhatsApp)
 - [ ] Page title in `<head>` differentiates this proposal version
+- [ ] `<head>` share block filled: no `[PLACEHOLDER]` left, `og:url` and `og:image` are absolute `https://{project}.pages.dev/...`
+- [ ] `og-image.jpg` rendered from `share-image.html` (1200×630, under 300 KB) and `favicon.png` from `favicon.html`; both opened and looked at
 - [ ] All anim-up reveals have JS-gated default-visible fallback
 - [ ] Sticky nav active state JS includes all section IDs

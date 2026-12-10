@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin.json",
   "name": "codech-client-proposal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Codech Client Proposal — packages a Codech engagement into a deployed, client-shareable HTML proposal. Applies a per-client design system to the canonical proposal anatomy (utility bar, hero, modules, architecture, scope, pricing, closing), optionally captures prototype screenshots via Playwright, and deploys to Cloudflare Pages with a *.pages.dev URL.",
   "author": {
     "name": "Codech",
@@ -25,6 +25,8 @@
     "tailwind",
     "wrangler",
     "deploy",
-    "codech"
+    "codech",
+    "og-image",
+    "link-preview"
   ]
 }
