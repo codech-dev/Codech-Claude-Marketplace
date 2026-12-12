@@ -1,4 +1,6 @@
-// Protected client share: Track B prototype at "/" + proposal HTML at "/proposal" + PDF download.
+// Protected client share: Track B prototype at "/" + proposal at "/proposal".
+// STAGE 'presales' (default): the interactive proposal with costing (Client_Proposal.html, codech-client-proposal anatomy), no PDF.
+// STAGE 'confirmed': the formal A4 proposal (Project_Proposal.html) + PDF download. Formal proposal stays internal until the project is confirmed.
 // codech-project-superpower · recipes/protected-share-build.md. Toolkit vendored in scripts/protected-share/.
 // Copy to <project>/share/tools/build.mjs next to protect-build.mjs, middleware.template.js, package.json, sites.json.
 // Optional password: bash share/tools/set-password.sh <SITE> [username], then redeploy.
@@ -20,10 +22,13 @@ const ABOUT = 'the <project> proposal link';           // used in the WhatsApp e
 const D1_NAME = 'cdx-proposal-tracking';               // shared by all Codech shares (wrangler d1 list)
 const D1_ID = '<database_id>';
 const DEFAULT_EXPIRES = 'YYYY-MM-DDT23:59:59+08:00';   // send date + 7 days, client timezone; update when extending
-const PDF_NAME = 'Codech-<Project>-Proposal.pdf';
-const PROTOTYPE = 'Prototype.html', PROPOSAL = 'Project_Proposal.html', PROPOSAL_PDF = 'Project_Proposal.pdf';
+const STAGE = 'presales';                              // 'presales' | 'confirmed' (see header)
+const PDF_NAME = 'Codech-<Project>-Proposal.pdf';      // used only when STAGE = 'confirmed'
+const PROTOTYPE = 'Prototype.html', PROPOSAL_PDF = 'Project_Proposal.pdf';
+const PROPOSAL = STAGE === 'confirmed' ? 'Project_Proposal.html' : 'Client_Proposal.html';
+const WITH_PDF = STAGE === 'confirmed';
 const TITLE = '<Project> · Proposal and prototype · Codech';
-const OG_DESC = 'Interactive prototype and full proposal. Prepared by Codech.';
+const OG_DESC = 'Interactive prototype and proposal. Prepared by Codech.';
 // Text in the prototype footer to append the validity sentence to (must exist once):
 const FOOTER_MARKER = 'are fictional and AI-generated.</p>';
 // ----------------------------------------
@@ -66,7 +71,7 @@ fs.writeFileSync(path.join(DEP, 'assets', 'app.js'), '(function(){\n' + p.slice(
 p = p.slice(0, sOpen) + '<script src="assets/app.js"></script>' + p.slice(sClose + 9);
 fs.writeFileSync(path.join(DEP, 'index.html'), p);
 
-// --- proposal.html = the HTML proposal (tracked), with PDF download + validity ---
+// --- proposal.html = the proposal (tracked) + validity; PDF download only when confirmed ---
 let q = fs.readFileSync(path.join(LEAD, PROPOSAL), 'utf8');
 q = q.replace(/<title>[^<]*<\/title>/, `<title>Proposal · ${TITLE}</title>`);
 q = swap(q, '<head>', `<head>
@@ -76,7 +81,7 @@ q = swap(q, '<head>', `<head>
 <meta property="og:image" content="${URL_}og-image.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">`);
 if (q.includes('Quotation valid for 30 days</div>')) q = q.replace('Quotation valid for 30 days</div>', `Quotation valid for 30 days. Preview link valid until ${until}.</div>`);
-const BAR = `<div class="cdx-bar"><a href="/">← Back to the prototype</a><a href="/${PDF_NAME}" download>Download PDF</a></div>
+const BAR = `<div class="cdx-bar"><a href="/">← Back to the prototype</a>${WITH_PDF ? `<a href="/${PDF_NAME}" download>Download PDF</a>` : ''}</div>
 <style>.cdx-bar{position:fixed;top:14px;right:14px;z-index:50;display:flex;gap:8px;font:600 13px Inter,system-ui,sans-serif}
 .cdx-bar a{background:#0B0D12;color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(0,0,0,.4)}
 .cdx-bar a:first-child{background:#fff;color:#0B0D12;box-shadow:inset 0 0 0 1px #D8D2C5,0 10px 24px -10px rgba(0,0,0,.25)}
@@ -85,14 +90,16 @@ q = swap(q, '<body>', '<body>\n' + BAR);
 // proposal sections are <section class="page">; give them ids so the beacon can record which were read
 let si = 0;
 q = q.replace(/<section class="(page[^"]*)">/g, (_m, c) => `<section class="${c}" id="s${si++}">`);
+// pre-sales guard: the formal proposal and its PDF must not reach the client before confirmation
+if (!WITH_PDF && /Project_Proposal/.test(q + p)) throw new Error('presales share still links the formal proposal (Project_Proposal)');
 fs.writeFileSync(path.join(DEP, 'proposal.html'), q);
 
 // --- assets ---
 for (const f of fs.readdirSync(path.join(LEAD, 'assets', 'img'))) if (f.endsWith('.webp')) fs.copyFileSync(path.join(LEAD, 'assets', 'img', f), path.join(DEP, 'assets', 'img', f));
 fs.copyFileSync(path.join(LEAD, 'assets', 'codech-logo-ink.png'), path.join(DEP, 'assets', 'codech-logo-ink.png'));
-fs.copyFileSync(path.join(LEAD, PROPOSAL_PDF), path.join(DEP, PDF_NAME));
+if (WITH_PDF) fs.copyFileSync(path.join(LEAD, PROPOSAL_PDF), path.join(DEP, PDF_NAME));
 for (const f of ['og-image.jpg', 'favicon.png']) { const s = path.join(SHARE, f); if (!fs.existsSync(s)) throw new Error('missing share/' + f); fs.copyFileSync(s, path.join(DEP, f)); }
-fs.writeFileSync(path.join(DEP, '_headers'), `/*\n  X-Robots-Tag: noindex, nofollow\n\n/${PDF_NAME}\n  Content-Disposition: attachment; filename="${PDF_NAME}"\n`);
+fs.writeFileSync(path.join(DEP, '_headers'), `/*\n  X-Robots-Tag: noindex, nofollow\n` + (WITH_PDF ? `\n/${PDF_NAME}\n  Content-Disposition: attachment; filename="${PDF_NAME}"\n` : ''));
 fs.writeFileSync(path.join(DEP, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 console.log(`assembled ${fs.readdirSync(path.join(DEP, 'assets', 'img')).length} images, expiry ${EXPIRES} (${until})`);
 

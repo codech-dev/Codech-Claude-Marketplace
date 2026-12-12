@@ -61,6 +61,9 @@ export async function onRequest(ctx) {
   const upstream = await next(req);
   const res = withCookies(new Response(upstream.body, upstream), setCookies);
   res.headers.set('x-cdx-ref', REF);
+  // Never let the edge or the browser keep pages or documents: Pages' default edge cache held a withdrawn
+  // /proposal and its PDF for 7 days after redeploys (Campaign Content Hub, 2026-12-11).
+  if (/text\/html|application\/pdf/.test(res.headers.get('content-type') || '')) res.headers.set('cache-control', 'no-store');
   if (visitId && (res.headers.get('content-type') || '').includes('text/html')) {
     res.headers.set('cache-control', 'no-store');
     return new HTMLRewriter().on('head', { element(e) { e.append(`<meta name="cdx-visit" content="${visitId}">`, { html: true }); } }).transform(res);
