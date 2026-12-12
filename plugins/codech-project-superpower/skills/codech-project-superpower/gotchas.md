@@ -235,6 +235,45 @@ animate={{ scale: 1.1, y: 10, opacity: 1 }}
 
 **Fix:** Use the gate built into `scripts/protected-share/middleware.template.js`: `bash share/tools/set-password.sh <SITE>` sets the `PROPOSAL_PASSWORD` secret, then redeploy. Link previews keep working because `/og-image.jpg` and `/favicon.png` bypass the gate.
 
+### Removed or replaced page still served for days
+
+**Cause:** Cloudflare's edge cached HTML and the PDF (`s-maxage` 7 days) and redeploys did not purge it: a withdrawn `/proposal` and its PDF kept serving on the Campaign Content Hub share.
+
+**Fix:** `middleware.template.js` now sets `cache-control: no-store` on every HTML and PDF response. For a share deployed before this fix, move withdrawn content to new paths or a new Pages project.
+
+### Pre-sales share exposes the formal proposal
+
+**Cause:** The share published the formal A4 proposal and PDF before the project was confirmed.
+
+**Fix:** Keep `STAGE = 'presales'` in `build.mjs` until the client confirms: `/proposal` is `Client_Proposal.html` (interactive, with costing), no PDF is copied, and the build throws if `Project_Proposal` is still linked.
+
+## Handover email
+
+### Mobile screenshot is clipped on the right
+
+**Cause:** Headless Chrome will not make a window narrower than about 500 px, so `--window-size=390,…` still lays out at ~500 px and crops.
+
+**Fix:** Render the email inside a 375 px `<iframe>` on a wrapper page (`--allow-file-access-from-files`) and screenshot the wrapper.
+
+### Answer rows or the signature poke past the edge on phones
+
+**Cause:** Cells switched to `display:block;width:100%` keep their padding outside the width; the signature table has a fixed `width="440"`.
+
+**Fix:** Add `box-sizing:border-box` to the stacked cells and give fixed-width blocks a class set to `width:100%!important` in the phone media query.
+
+### Older emails lose their images after a deploy
+
+**Cause:** `codech-email-assets` was deployed from a partial folder; each Pages deploy replaces the whole site.
+
+**Fix:** Always deploy the full `brand/email-assets/` folder. A brand-new file can 404 for a minute after deploying; re-check before changing anything.
+
+### Interactive proposal screenshot is blank
+
+**Cause:** Sections fade in on scroll (`anim-up`), and a headless screenshot never scrolls.
+
+**Fix:** Screenshot a temporary copy with `.anim-up{opacity:1!important;transform:none!important}` injected (and the other sections hidden to isolate one), then delete the copy.
+
+
 ## Proposal build
 
 ### PDF has 30 pages, half of them nearly empty

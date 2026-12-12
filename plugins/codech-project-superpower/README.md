@@ -2,7 +2,7 @@
 
 > A Claude Code skill that turns raw requirement docs into a complete pre-development deliverable set — proposal → FSD/SAD/TDD/SRS → interactive prototype — and then carries the approved package through into production development. The Codech client-engagement workflow, end to end, packaged.
 
-**Version:** 1.4.0 · **License:** MIT · **Status:** Production
+**Version:** 1.5.0 · **License:** MIT · **Status:** Production
 
 ---
 
@@ -42,6 +42,7 @@ Automatically, based on what the user says:
 | "Prototype the landing page / campaign site / microsite" | Phase 4 Track B (taste skill + Codex imagegen) |
 | "The prototype looks plain / AI slop, rework it" | Phase 4 Track B (previous version archived first) |
 | "Share it with the client" / "send the link" | Protected client link (after your go-ahead) |
+| "Draft the reply email for this lead" | Handover email (HTML + plain text) that delivers the link |
 | "Convert the proposal to HTML and PDF" | Phase 2 (output stage) |
 | "Ready to proceed development" / "how should we plan the build" | Phase 5 (Master Plan) |
 | "Scaffold the monorepo" / "set up the codebase" | Phase 5 sub-plan 01 (foundation) |
@@ -62,7 +63,8 @@ Automatically, based on what the user says:
 | `Software_Requirements_Specification.md` | REQ IDs, state machines, traceability matrix | ~1,000–1,500 lines |
 | `Prototype.html` (Track A, app UI) | Single-file React + Tailwind + Framer Motion | 2,000–3,500 lines |
 | `Prototype.html` (Track B, public page) | Single-file vanilla HTML/CSS/JS + `assets/img/*.webp` from Codex imagegen | 900–1,400 lines + 10–15 images |
-| Protected client link | Cloudflare Pages: prototype at `/`, proposal at `/proposal` + PDF; expiry, per-person tracking + dashboard, obfuscated JS, optional password | — |
+| Protected client link | Cloudflare Pages: prototype at `/`, proposal at `/proposal` (pre-sales: the interactive proposal with costing, no PDF; after confirmation: the formal proposal + PDF); expiry, per-person tracking + dashboard, obfuscated JS, optional password | — |
+| `email/reply-email.html` + `.txt` | Handover email: answers the brief's checklist, one button to the tracked proposal, prototype preview, WhatsApp next step, company signature | — |
 | `docs/Implementation_Master_Plan.md` (Phase 5) | Sub-plan index, traceability, locked stack | ~400–800 lines |
 | `docs/superpowers/plans/*.md` (Phase 5) | One gated TDD sub-plan per workstream | 300–1,200 lines each |
 | Production codebase (Phase 5) | Monorepo: `apps/{api,web}` + `packages/{shared,ui}` + CI + pixel-diff harness | — |
@@ -98,6 +100,7 @@ skills/codech-project-superpower/
     ├── proposal-build-pipeline.md        # MD → HTML → PDF → contact-sheet check
     ├── codex-imagegen-batch.md           # Track B photography
     ├── protected-share-build.md          # One protected link: expiry, tracking, optional password
+    ├── handover-email.md                 # Pre-sales reply email: key concepts + email-safe rules
     ├── architecture-diagram.md           # Inline SVG conventions
     ├── pixel-diff-harness.md             # Phase 5 cross-platform Playwright setup
     ├── backend-crud-module-fastapi.md    # Phase 5 CRUD reference impl (FastAPI + SQLModel)
@@ -189,8 +192,15 @@ Claude: [sizes it as a pre-sales lead: compact proposal, no Phase 3]
 
 You: Proceed (share it).
 
-Claude: [protected Cloudflare link: prototype at /, proposal at /proposal + PDF,
-         expiry, per-person tracked link, link-preview card]
+Claude: [protected Cloudflare link: prototype at /, interactive proposal with costing
+         at /proposal (formal PDF stays internal), expiry, per-person tracked link,
+         link-preview card]
+
+You: Draft the reply email.
+
+Claude: [handover email in the brief's language: answers each application item,
+         one button to the tracked proposal, prototype preview, WhatsApp next
+         step, company signature; previewed desktop + phone; you send it]
 
 You: Pre-dev package signed off. Ready to proceed development.
 

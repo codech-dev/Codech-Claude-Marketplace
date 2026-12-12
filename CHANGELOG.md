@@ -136,6 +136,16 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 
 ## codech-project-superpower
 
+### [1.5.0] — 2026-12-12
+
+**Added:**
+- §4.7 Handover email and `recipes/handover-email.md`: the pre-sales reply that delivers the share link. Key concepts, not a fixed layout: answer the brief's application checklist in its own order, language and words; every number copied from the interactive proposal; one primary button to the tracked proposal link and the prototype as a secondary link with a preview image; hero and accent taken from the prototype; closest portfolio site first; a next step with a pre-filled WhatsApp button; the current company signature at full width; an AI-imagery and IP footer. Email-safe build rules, image hosting on `codech-email-assets.pages.dev` (whole-folder deploys), desktop + 375 px iframe verification, plain-text twin. The user sends it. Reference example: Campaign Content Hub, 2026-12-12.
+- Pre-sales handover rule: before the project is confirmed the client receives only the interactive proposal with costing and the prototype. `build.example.mjs` gains `STAGE`: `presales` (default) publishes `Client_Proposal.html` at `/proposal` with no PDF and throws if `Project_Proposal` is still linked; `confirmed` publishes the formal proposal + PDF. Approval gate 9.
+- Gotchas: withdrawn page still served for days, pre-sales share exposing the formal proposal, and four handover-email traps (clipped mobile screenshot, rows and signature overflowing on phones, partial asset deploys, blank screenshots of scroll-revealed sections).
+
+**Fixed:**
+- `middleware.template.js` sets `cache-control: no-store` on every HTML and PDF response, not only on tracked visits. Pages' edge cache had kept a withdrawn `/proposal` and its PDF for 7 days after redeploys.
+
 ### [1.4.0] — 2026-12-11
 
 **Added:**

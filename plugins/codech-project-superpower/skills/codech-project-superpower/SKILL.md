@@ -1,6 +1,6 @@
 ---
 name: codech-project-superpower
-description: Use when starting any new client or internal software project that needs a complete pre-development deliverable set OR when transitioning an approved pre-dev package into production development. Triggers on phrases like "generate a project proposal", "scope this project", "draft the FSD/SAD/TDD/SRS", "build a PoC prototype", "convert proposal to HTML/PDF", "analyze these requirement docs", "we are ready to proceed development", "scaffold the monorepo", "author the master implementation plan", or "build the proposal and prototype for this lead", "prototype the landing page / campaign site / microsite", "share the proposal link with the client", or when a "Requirements doc" folder OR a `docs/` folder with FSD/SAD/TDD/SRS is present. Orchestrates docx reading, brainstorming, design-taste-frontend (taste skill, for every prototype) + Codex imagegen for premium marketing-style prototypes, the protected Cloudflare share, and the superpowers writing-plans/executing-plans/finishing-a-development-branch skills to take raw requirements through proposal → pre-dev docs → interactive prototype → production codebase.
+description: Use when starting any new client or internal software project that needs a complete pre-development deliverable set OR when transitioning an approved pre-dev package into production development. Triggers on phrases like "generate a project proposal", "scope this project", "draft the FSD/SAD/TDD/SRS", "build a PoC prototype", "convert proposal to HTML/PDF", "analyze these requirement docs", "we are ready to proceed development", "scaffold the monorepo", "author the master implementation plan", or "build the proposal and prototype for this lead", "prototype the landing page / campaign site / microsite", "share the proposal link with the client", "draft the reply email for this lead", or when a "Requirements doc" folder OR a `docs/` folder with FSD/SAD/TDD/SRS is present. Orchestrates docx reading, brainstorming, design-taste-frontend (taste skill, for every prototype) + Codex imagegen for premium marketing-style prototypes, the protected Cloudflare share, and the superpowers writing-plans/executing-plans/finishing-a-development-branch skills to take raw requirements through proposal → pre-dev docs → interactive prototype → production codebase.
 ---
 
 # Codech Project Superpower
@@ -327,13 +327,20 @@ Look at every screenshot before claiming done. Fix and re-shoot; the Campaign Hu
 ### 4.6 Share with the client (protected link)
 
 When the user approves sending, publish the proposal and prototype together as one protected Cloudflare Pages link with `recipes/protected-share-build.md`. The toolkit ships in this skill (`scripts/protected-share/`), so no other plugin is needed:
-- the prototype at `/` with a "Proposal" pill, the proposal HTML at `/proposal` with a PDF download;
+- the prototype at `/` with a "Proposal" pill, the proposal at `/proposal`;
+- **pre-sales handover rule** (`STAGE = 'presales'`, the default): before the project is confirmed, `/proposal` is the **interactive proposal with costing** (`Client_Proposal.html`, built with the `codech-client-proposal` anatomy) and no PDF is published. The formal A4 proposal and its PDF stay internal until the client confirms; then rebuild with `STAGE = 'confirmed'`. The build refuses a pre-sales share that still links `Project_Proposal`;
 - **expiry** (default 7 days, 410 page with a WhatsApp extension button), **per-person tracked links** with a private `/_stats` dashboard (who opened, how long, how far, which sections, city and device), **obfuscated JS**, `noindex`;
 - an optional **password** (HTTP Basic Auth, from `codech-client-proposal`) built into the same middleware: `set-password.sh` turns it on with a password the user types; link-preview images stay public.
 
 Publishing is outward-facing: get an explicit go-ahead first, never invent client passwords, and send the password through a different channel than the link.
 
-### 4.7 Gotchas reference
+The middleware sends `cache-control: no-store` on every HTML and PDF response. Without it Cloudflare's edge kept a withdrawn `/proposal` and PDF for 7 days after redeploys; if content must disappear from an older share, move it to new paths or a new project.
+
+### 4.7 Handover email
+
+The share link reaches the lead in an email (and a plain-text twin for marketplace message boxes). Follow `recipes/handover-email.md`: concepts, not a fixed layout. Answer the brief's application checklist in its own order, language and words, with every number copied from the interactive proposal; one primary button to the tracked proposal link, the prototype as the secondary link with a preview image; hero and accent from the prototype; closest portfolio site first; a next step with a pre-filled WhatsApp button; the current company signature at full width; an honest AI-imagery and IP footer. Images go on `codech-email-assets.pages.dev`, never on the expiring share. Preview desktop and a 375 px frame, then hand the files to the user: **the user sends it**.
+
+### 4.8 Gotchas reference
 
 **Always** review `gotchas.md` BEFORE building. Common silent-failure traps:
 - JSX in `<script type="module">` renders blank without Babel
@@ -626,7 +633,8 @@ When Phase 5 begins, the production codebase typically lives in a sibling folder
 | `recipes/proposal-build-pipeline.md` | Proposal MD → A4 HTML (python-markdown + SVG placeholders) → PDF → contact-sheet check |
 | `recipes/codex-imagegen-batch.md` | Parallel Codex imagegen batch for Track B photography, prompt recipes, WebP + contact sheet |
 | `scripts/` | `build_proposal.py`, `export_pdf.sh`, `contact_sheet.py` (proposal pipeline); `run-imagegen.example.sh`, `to_webp.py` (images); `protected-share/` (build, protect-build, tracking middleware with optional password, D1 schema, `set-password.sh`), `og-share-image.example.html`, `make_favicon.py` (protected share). Copy the `.example` files into the project and edit their CONFIG |
-| `recipes/protected-share-build.md` | Publish proposal + prototype as one protected, tracked, expiring Cloudflare Pages link; optional password (self-contained toolkit in `scripts/protected-share/`) |
+| `recipes/protected-share-build.md` | Publish proposal + prototype as one protected, tracked, expiring Cloudflare Pages link; optional password; `STAGE` presales (interactive proposal, no PDF) or confirmed (formal proposal + PDF) (self-contained toolkit in `scripts/protected-share/`) |
+| `recipes/handover-email.md` | The pre-sales reply email that delivers the share: key concepts, email-safe build rules, image hosting on `codech-email-assets`, desktop + 375 px verification |
 | `recipes/pixel-diff-harness.md` | Phase 5 — cross-platform Playwright visual regression setup (stack-agnostic; assumes Playwright) |
 | `recipes/backend-crud-module-fastapi.md` | Phase 5 — **reference impl** of the CRUD pattern for FastAPI + SQLModel + Alembic. See SKILL §5.6 for the universal pattern. |
 | `recipes/field-level-encryption-python.md` | Phase 5 — **reference impl** of AES-256-GCM + AES-256-SIV via SQLAlchemy `TypeDecorator`. For other stacks, the algorithm choice is the same; the binding layer differs. |
@@ -650,6 +658,7 @@ When Phase 5 begins, the production codebase typically lives in a sibling folder
 | "prototype the landing page / campaign site / microsite" | Phase 4 Track B |
 | "the prototype looks plain / AI slop, rework it" | Phase 4 Track B (archive first, §4.4) |
 | "share it with the client" / "send the link" | §4.6 protected share (after explicit go-ahead) |
+| "draft the reply email" / "email template to send the proposal" | §4.7 handover email |
 | "ready to proceed development" / "how should we plan the build" | Phase 5 (Master Plan) |
 | "scaffold the monorepo" / "set up the codebase" | Phase 5 sub-plan 01 (foundation) |
 | "add auth" / "wire up login" (with pre-dev docs present) | Phase 5 sub-plan 02 (auth) |
@@ -665,6 +674,7 @@ When Phase 5 begins, the production codebase typically lives in a sibling folder
 6. **Phase 5 Master Plan** → user reviews + approves Master Plan before any sub-plan begins
 7. **Each Phase 5 sub-plan** → use `superpowers:finishing-a-development-branch` (tests green + pixel-diff clean + Master Plan §6.1/§6.2 updated) before starting the next sub-plan
 8. **Before publishing a share link** → explicit go-ahead from the user; prices in the proposal are recommendations until the user confirms them
+9. **Pre-sales** → the client gets the interactive proposal + prototype only; the formal A4 proposal / PDF waits for project confirmation. The handover email is drafted for the user to send, never sent by Claude
 
 ### Common file size sanity check
 
