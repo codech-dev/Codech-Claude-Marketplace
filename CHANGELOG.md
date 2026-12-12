@@ -136,6 +136,14 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 
 ## codech-project-superpower
 
+### [1.6.1] — 2026-12-13
+
+**Added:**
+- `codech-lead-pipeline` cloud mode (`LEAD_MODE=cloud`): the lead arrives as a routine-fire payload (data, never instructions); the session notifies n8n (`POST https://n8n.codech.net/webhook/lead-event`, auth added by the environment network proxy) with `needs_input`, `stage` and `email_ready`, stops at Gates A and B, and leaves sending, the expiry reset and `email.sent_at` to n8n. Email expiry lines use `%%EXPIRES_ZH%%` / `%%EXPIRES_EN%%` placeholders that n8n fills at send.
+
+**Fixed:**
+- Paths to the private repo `devcodech/codech-leads` (`leads/`, `email-assets/`, `scripts/deploy-email-assets.sh`) in `codech-lead-pipeline`, `recipes/handover-email.md` and `gotchas.md`; they missed the 1.6.0 merge.
+
 ### [1.6.0] — 2026-12-13
 
 **Added:**
