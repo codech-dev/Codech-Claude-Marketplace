@@ -25,3 +25,9 @@ CREATE TABLE IF NOT EXISTS visits (
 );
 CREATE INDEX IF NOT EXISTS visits_ts ON visits (ts DESC);
 CREATE INDEX IF NOT EXISTS visits_token ON visits (token);
+-- Runtime expiry per site (written by n8n on send; read by the middleware).
+CREATE TABLE IF NOT EXISTS share_settings (
+  site    TEXT PRIMARY KEY,
+  expires INTEGER NOT NULL,
+  updated INTEGER NOT NULL DEFAULT 0
+);

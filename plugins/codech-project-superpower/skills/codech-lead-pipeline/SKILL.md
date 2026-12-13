@@ -50,11 +50,11 @@ Set by the claude.ai/code environment "Lead pipeline". The session was started b
 The user is not watching the session. After every event below, send one notification to n8n, then stop and wait if the event needs an answer:
 
 ```bash
-curl -s -X POST https://n8n.codech.net/webhook/lead-event -H 'Content-Type: application/json' \
+curl -s -X POST https://n8n.codech.net/webhook/lead-event -H 'Content-Type: application/json' -H 'X-Lead-Token: injected-by-proxy' \
   -d '{"event":"<event>","slug":"<slug>","branch":"lead/<slug>","commit":"<pushed sha>","stage":"<stage>","message":"<one or two lines for the user>"}'
 ```
 
-The network proxy adds the authentication header; never put a token in the command or the repo. `commit` is the latest pushed sha (the same one again if nothing new was pushed). If the call does not return 200, retry twice 30 seconds apart; if it still fails, record it in `lead.json` `log`, push, and keep the question as your last message in the session.
+The network proxy replaces the `X-Lead-Token` placeholder with the real token; never put a real token in the command or the repo. `commit` is the latest pushed sha (the same one again if nothing new was pushed). If the call does not return 200, retry twice 30 seconds apart; if it still fails, record it in `lead.json` `log`, push, and keep the question as your last message in the session.
 
 The user answers in this session (Claude app, Code tab); n8n's Telegram message links here. A missing required skill is a `needs_input` too: name it and wait.
 

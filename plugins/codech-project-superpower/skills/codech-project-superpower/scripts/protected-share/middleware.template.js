@@ -15,6 +15,20 @@ const TZ = __TZ__;                // dashboard display timezone
 const PUBLIC_PATHS = ['/og-image.jpg', '/favicon.png', '/robots.txt'];
 const HKT = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
 
+// Runtime expiry: a row in share_settings (written by n8n when the email is sent) overrides the baked EXPIRES.
+// Cached per isolate for 60 s; a missing table (older databases) or no DB keeps the baked value.
+let expiryCache = { at: 0, value: EXPIRES };
+export function resolveExpiry(row, baked) { const v = row ? Number(row.expires) : 0; return v > 0 ? v : baked; }
+export function _resetExpiryCache() { expiryCache = { at: 0, value: EXPIRES }; }
+export async function currentExpiry(env) {
+  if (!env.DB) return EXPIRES;
+  if (expiryCache.at && Date.now() - expiryCache.at < 60000) return expiryCache.value;
+  let value = EXPIRES;
+  try { value = resolveExpiry(await env.DB.prepare('SELECT expires FROM share_settings WHERE site = ?').bind(SITE).first(), EXPIRES); } catch { /* no table yet */ }
+  expiryCache = { at: Date.now(), value };
+  return value;
+}
+
 export async function onRequest(ctx) {
   const { request, env, next } = ctx;
   const url = new URL(request.url);
@@ -24,7 +38,7 @@ export async function onRequest(ctx) {
   if (path === '/_t' && request.method === 'POST') return beacon(request, env);
   if (path === '/_stats' || path === '/_stats/') return stats(request, env, url, cookies);
 
-  const expired = Date.now() > EXPIRES;
+  const expired = Date.now() > await currentExpiry(env);
   // Optional password gate. After expiry everyone sees the expiry page instead, so no prompt.
   if (env.PROPOSAL_PASSWORD && !expired && !PUBLIC_PATHS.includes(path) && !authorised(request, env)) return authRequired();
   const dest = request.headers.get('sec-fetch-dest');
