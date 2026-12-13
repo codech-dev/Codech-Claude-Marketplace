@@ -139,7 +139,7 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 ### [1.6.6] — 2026-12-13
 
 **Changed:**
-- `codech-lead-pipeline`: no separate deploy gate. The share deploys for review as soon as Verify passes, with two tracked links (the client's for the email, a "Codech review" link for Telegram). `email_ready` follows; n8n posts the review links with Approve & send. Changes after review: redeploy and send `email_ready` again (n8n replaces the draft). `lead.json` share gains `deployed` and review URLs.
+- `codech-lead-pipeline`: no blocking gates before the review. The agent sets price, timeline, rounds, inclusions and maintenance from the reference leads (recorded as delegated by owner policy) and builds straight through; the owner reviews the terms together with the live links in Telegram, and the Approve tap approves them. No separate deploy gate either. The share deploys for review as soon as Verify passes, with two tracked links (the client's for the email, a "Codech review" link for Telegram). `email_ready` follows; n8n posts the review links with Approve & send. Changes after review: redeploy and send `email_ready` again (n8n replaces the draft). `lead.json` share gains `deployed` and review URLs.
 
 ### [1.6.5] — 2026-12-13
 

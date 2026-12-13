@@ -61,24 +61,11 @@ The user answers in this session (Claude app, Code tab); n8n's Telegram message 
 
 | Event | When | `message` |
 |---|---|---|
-| `needs_input` | Gate A asked (then keep building the prototype; stop when it is pushed if Gate A is still open); Codex device code shown; any question that blocks progress | The question, or the device URL and code |
+| `needs_input` | Codex device code shown; a question that truly blocks progress (brief too thin to scope, a missing required skill) | The question, or the device URL and code |
 | `stage` | A stage was finished and pushed | What is ready (e.g. "Prototype pushed, 8 screens") |
 | `email_ready` | Share deployed for review (`share.deployed` true, review URLs in `lead.json`), email files pushed | Subject line and recipient. n8n sends the review links and the Approve button to Telegram |
 
-**`needs_input` message format.** One item per line as `Label: value` (n8n shows the label in bold under a gate title), no run-on sentences, last line says how to reply. Set `stage` to `gate-a`, `gate-b` or `codex` so n8n titles the message. In the JSON, write line breaks as `\n`. Gate A:
-
-```
-Price: HKD 10,800
-Timeline: 2 weeks (10 working days)
-Revisions: 3 rounds
-Included: 3 months free support, hosting + domain year 1
-Optional: 12-month maintenance HKD 2,000
-Add-ons: online booking and class packs, quoted separately
-Based on: IDC Flower School
-Reply in the session: OK, or your own numbers.
-```
-
-Codex: `Codex device code: <code>` / `Open: <url>` / `Then reply here: done.`
+**`needs_input` message format.** One item per line as `Label: value` (n8n shows the label in bold under a title), no run-on sentences, last line says how to reply. Set `stage` to `codex` for the device code so n8n titles the message. In the JSON, write line breaks as `\n`. Codex: `Codex device code: <code>` / `Open: <url>` / `Then reply here: done.`
 
 **Cloudflare in cloud mode.** wrangler works through the environment's network secret (injected only on `/client/v4/accounts/` paths, so Pages file uploads keep wrangler's own upload token). Create a new share project with `wrangler pages project create <name> --production-branch main --force` (plain `create` fails on this wrangler version); a name deleted minutes ago cannot be re-created right away. Never delete a Pages project: only delete a single preview deployment if asked. If a deploy still fails with `Authorization failed [8000013]`, report it with `needs_input` and wait (someone deploys from a machine without the proxy).
 
@@ -89,19 +76,19 @@ In cloud mode the email's expiry line uses the placeholder for its language, `%%
 | # | Stage | Output | Gate |
 |---|---|---|---|
 | 1 | Intake | `brief.md` (verbatim), `lead.json`, client logo + colours from their site / Facebook / Instagram | none |
-| 2 | Scope analysis | `scope-analysis-v1.md` with a recommended price, timeline, rounds, inclusions and maintenance option | **GATE A: ask the user for these, in one message** |
-| 3 | Prototype (Track B) | `Prototype.html`, `assets/img/*.webp` | build while waiting for Gate A. If Codex is not signed in (fresh cloud VM), run `codex login --device-auth` and post the URL and code for the user to approve: the one expected tap |
-| 4 | Interactive proposal | `Client_Proposal.html` | only after Gate A is answered |
+| 2 | Scope analysis + terms | `scope-analysis-v1.md`; set price, timeline, rounds, inclusions and maintenance yourself (see below) and record them in `lead.json` | none: no question. The owner reviews the terms with the live links at Gate C |
+| 3 | Prototype (Track B) | `Prototype.html`, `assets/img/*.webp` | none. If Codex is not signed in (fresh cloud VM), run `codex login --device-auth` and post the URL and code for the user to approve: the one expected tap |
+| 4 | Interactive proposal | `Client_Proposal.html` with the terms from stage 2 | none |
 | 5 | Verify | screenshots in `_build/shots/` | none |
 | 6 | Deploy for review | protected share (superpower §4.6 and `build.example.mjs` naming) with **two tracked links**: the client's (label `<Client> (<contact>)`, used in the email) and a review link (label `Codech review (internal)`, used in Telegram, so our visits do not count as the client's). URLs, tokens and `deployed: true` go into `lead.json` | none: deploy as soon as Verify passes. The share is private until the email is sent |
 | 7 | Outreach email | `email/outreach-email.html` + `.txt`, images on `codech-email-assets`, then `email_ready` (cloud) or hand-over (local) | **GATE C: the user reviews the links and sends, never the agent** |
 | 8 | When the user says it is going out (or sent) | expiry reset to send date + 7 days, redeploy, `email.sent_at` | none |
 
-**Gate A comes right after the scope analysis, not at the end.** Ask once, with a recommendation the user can accept with "OK". Start the prototype in the same turn: it does not depend on the price. Do not put any price, timeline or round count into the proposal or email until `lead.json` shows `"set_by": "user"` or `"delegated"` for it. If the user has already delegated a value, record it as `"delegated"`, state the chosen value in one line and do not stop for it. An end-of-pipeline "approve everything" message is not Gate A: a changed price there means rebuilding the proposal and email.
+**The agent sets the terms; the owner reviews them at the end (owner policy since 2026-12-13).** Do not stop to ask for the price. Set price, timeline, revision rounds, inclusions and the maintenance option from the reference table below, record each in `lead.json` as `"set_by": "delegated"` (`"by": "owner policy"`), say in `scope-analysis-v1.md` which reference you anchored on, and build straight through. If the user already gave values for this lead, use them (`"set_by": "user"`). If the user says "ask me first" for a lead, fall back to asking once with a `needs_input` (stage `gate-a`) and wait. n8n shows the terms at the top of the Telegram review message, and the Approve tap is the owner's approval of them; when the owner changes them in the session, update `lead.json`, the proposal and the email, redeploy, and send `email_ready` again.
 
 Formal A4 proposal and Phase 3 documents: skip for a lead unless the user asks. The client sees only the interactive proposal and the prototype until the project is confirmed.
 
-### Recommending a price (input to Gate A, never final)
+### Setting the price (reviewed by the owner at Gate C)
 
 Reference points the user set on earlier leads (HK clients):
 
@@ -182,7 +169,7 @@ Recommend from these; say which one you anchored on.
 
 | Mistake | Fix |
 |---|---|
-| One approval message at the very end with prices inside | Gate A right after scope analysis |
+| Stopping to ask for the price | Set it from the references, record it as delegated; the owner reviews it with the links |
 | Add-on toggles with invented prices | Static 另行報價 list + quote request |
 | `回覆：` subject or "按招募要求逐項回覆" on a first contact | First-outreach subject and body order above |
 | Upsell paragraph for add-ons in the email | Add-ons live in the proposal; email mentions them in one bullet at most |
