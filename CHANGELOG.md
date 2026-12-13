@@ -144,6 +144,9 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 **Changed:**
 - `codech-lead-pipeline` cloud notifications send `X-Lead-Token: injected-by-proxy`, which the environment network proxy replaces with the real token.
 
+**Fixed:**
+- `lead.json` example used the key `email` twice (client address and the email-files block); JSON keeps only the last, so the client address was lost. The client address is now `client_email`.
+
 ### [1.6.2] — 2026-12-13
 
 **Fixed:**
