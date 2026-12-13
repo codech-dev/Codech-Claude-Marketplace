@@ -136,6 +136,17 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 
 ## codech-project-superpower
 
+### [1.6.3] — 2026-12-13
+
+**Added:**
+- Protected share: runtime expiry. The middleware reads `share_settings.expires` for its site from D1 (60 s cache) and uses it instead of the baked `EXPIRES` when present; a missing table keeps the old behaviour. Lets n8n extend a live share on send without a rebuild. `tracking-schema.sql` gains the table; `middleware.test.mjs` covers it (4 tests).
+
+**Changed:**
+- `codech-lead-pipeline` cloud notifications send `X-Lead-Token: injected-by-proxy`, which the environment network proxy replaces with the real token.
+
+**Fixed:**
+- `lead.json` example used the key `email` twice (client address and the email-files block); JSON keeps only the last, so the client address was lost. The client address is now `client_email`.
+
 ### [1.6.2] — 2026-12-13
 
 **Fixed:**
