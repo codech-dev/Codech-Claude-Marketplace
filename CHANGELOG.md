@@ -136,6 +136,11 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 
 ## codech-project-superpower
 
+### [1.6.4] — 2026-12-13
+
+**Changed:**
+- `codech-lead-pipeline` cloud mode: `needs_input` messages are one `Label: value` item per line with `stage` set to `gate-a`, `gate-b` or `codex`; n8n renders them as a titled Telegram message with bold labels (the demo lead's Gate A arrived as one hard-to-read sentence).
+
 ### [1.6.3] — 2026-12-13
 
 **Added:**
