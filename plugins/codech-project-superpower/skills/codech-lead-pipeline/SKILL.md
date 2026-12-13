@@ -31,9 +31,10 @@ Lead work lives in the private repo `devcodech/codech-leads` (clone it if the wo
     "inclusions": {"value": [], "set_by": null, "at": null},
     "maintenance": {"value": null, "set_by": null, "at": null},
     "addons": {"policy": "quoted-separately", "set_by": "default"},
-    "deploy_approved": false
+    "deploy_approved": "not used since 1.6.6 (deploy for review is automatic)"
   },
-  "share": {"sites": [], "proposal_url": null, "prototype_url": null, "token": null, "expires": null},
+  "share": {"sites": [], "deployed": false, "proposal_url": null, "prototype_url": null, "token": null,
+            "review_proposal_url": null, "review_prototype_url": null, "review_token": null, "expires": null},
   "email": {"files": null, "images_version": 1, "sent_at": null},
   "log": []
 }
@@ -60,9 +61,9 @@ The user answers in this session (Claude app, Code tab); n8n's Telegram message 
 
 | Event | When | `message` |
 |---|---|---|
-| `needs_input` | Gate A asked (then keep building the prototype; stop when it is pushed if Gate A is still open); Gate B asked (stop); Codex device code shown; any question that blocks progress | The question, or the device URL and code |
+| `needs_input` | Gate A asked (then keep building the prototype; stop when it is pushed if Gate A is still open); Codex device code shown; any question that blocks progress | The question, or the device URL and code |
 | `stage` | A stage was finished and pushed | What is ready (e.g. "Prototype pushed, 8 screens") |
-| `email_ready` | Email files pushed, share live, `deploy_approved` true | Subject line and recipient |
+| `email_ready` | Share deployed for review (`share.deployed` true, review URLs in `lead.json`), email files pushed | Subject line and recipient. n8n sends the review links and the Approve button to Telegram |
 
 **`needs_input` message format.** One item per line as `Label: value` (n8n shows the label in bold under a gate title), no run-on sentences, last line says how to reply. Set `stage` to `gate-a`, `gate-b` or `codex` so n8n titles the message. In the JSON, write line breaks as `\n`. Gate A:
 
@@ -77,7 +78,7 @@ Based on: IDC Flower School
 Reply in the session: OK, or your own numbers.
 ```
 
-Gate B: `Ready: prototype, proposal, email draft` / `Review: <what to look at, e.g. branch and files>` / `Reply in the session: deploy, or the changes you want.` Codex: `Codex device code: <code>` / `Open: <url>` / `Then reply here: done.`
+Codex: `Codex device code: <code>` / `Open: <url>` / `Then reply here: done.`
 
 **Cloudflare in cloud mode.** wrangler works through the environment's network secret (injected only on `/client/v4/accounts/` paths, so Pages file uploads keep wrangler's own upload token). Create a new share project with `wrangler pages project create <name> --production-branch main --force` (plain `create` fails on this wrangler version); a name deleted minutes ago cannot be re-created right away. Never delete a Pages project: only delete a single preview deployment if asked. If a deploy still fails with `Authorization failed [8000013]`, report it with `needs_input` and wait (someone deploys from a machine without the proxy).
 
@@ -92,8 +93,8 @@ In cloud mode the email's expiry line uses the placeholder for its language, `%%
 | 3 | Prototype (Track B) | `Prototype.html`, `assets/img/*.webp` | build while waiting for Gate A. If Codex is not signed in (fresh cloud VM), run `codex login --device-auth` and post the URL and code for the user to approve: the one expected tap |
 | 4 | Interactive proposal | `Client_Proposal.html` | only after Gate A is answered |
 | 5 | Verify | screenshots in `_build/shots/` | none |
-| 6 | Review + deploy | protected share (superpower §4.6 and `build.example.mjs` naming; the URLs go into `lead.json`) | **GATE B: user says deploy** (an explicit advance approval for this lead counts; record `deploy_approved`) |
-| 7 | Outreach email | `email/outreach-email.html` + `.txt`, images on `codech-email-assets` | **GATE C: the user sends it, never the agent** |
+| 6 | Deploy for review | protected share (superpower §4.6 and `build.example.mjs` naming) with **two tracked links**: the client's (label `<Client> (<contact>)`, used in the email) and a review link (label `Codech review (internal)`, used in Telegram, so our visits do not count as the client's). URLs, tokens and `deployed: true` go into `lead.json` | none: deploy as soon as Verify passes. The share is private until the email is sent |
+| 7 | Outreach email | `email/outreach-email.html` + `.txt`, images on `codech-email-assets`, then `email_ready` (cloud) or hand-over (local) | **GATE C: the user reviews the links and sends, never the agent** |
 | 8 | When the user says it is going out (or sent) | expiry reset to send date + 7 days, redeploy, `email.sent_at` | none |
 
 **Gate A comes right after the scope analysis, not at the end.** Ask once, with a recommendation the user can accept with "OK". Start the prototype in the same turn: it does not depend on the price. Do not put any price, timeline or round count into the proposal or email until `lead.json` shows `"set_by": "user"` or `"delegated"` for it. If the user has already delegated a value, record it as `"delegated"`, state the chosen value in one line and do not stop for it. An end-of-pipeline "approve everything" message is not Gate A: a changed price there means rebuilding the proposal and email.
@@ -168,7 +169,7 @@ Recommend from these; say which one you anchored on.
 
 - Archive before rewriting: `_archive/<file>-v<N>.*`.
 - Tone feedback ("too hard sell", "too formal") changes the words and keeps the layout. A new layout only when the user asks for one.
-- After any change: re-run Verify, regenerate affected screenshots, redeploy only if the share is already live (Gate B already given for this lead), log it in `lead.json`.
+- After any change: re-run Verify, regenerate affected screenshots, redeploy, update the email if needed, send `email_ready` again (n8n replaces the previous draft and Telegram message), log it in `lead.json` and `learnings.md`.
 
 ## Verify (stage 5 and after every change)
 
