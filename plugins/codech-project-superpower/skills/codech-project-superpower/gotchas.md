@@ -785,3 +785,9 @@ If `.js` files snuck into the source tree, delete them: `git clean -fd src/ -e '
 **Symptom:** a price in a SKILL.md such as `HK$8,600` reads `HKlead/<branch>,600` or `HK1,900` in a session.
 **Cause:** when a skill is invoked with arguments, Claude Code replaces `$1`, `$2`, ... `$9` (and `$ARGUMENTS`) in the SKILL.md text with those arguments.
 **Fix:** never write `$` directly before a digit in a SKILL.md: use `HKD 8,600` or `HK$ 8,600` (with a space). Files the skill links to (recipes, templates) are read as files and are not affected.
+
+## Cloud session: Pages upload fails with Authorization failed [8000013]
+
+**Symptom:** in a Claude Code cloud session, `wrangler pages deploy` creates nothing new and fails at `/pages/assets/check-missing` with `Authorization failed [8000013]`, while project creation, secrets and D1 work.
+**Cause:** the environment network secret for `api.cloudflare.com` replaced every `Authorization` header, including the short-lived upload JWT wrangler uses for `/client/v4/pages/assets/*`.
+**Fix:** give the Cloudflare network secret the path prefix `/client/v4/accounts/`. Account calls (projects, upload token, deployments, D1) still get the API token; asset uploads keep the JWT. Verified with a preview deploy from a cloud session (2026-12-13).

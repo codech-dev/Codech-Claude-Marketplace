@@ -79,6 +79,8 @@ Reply in the session: OK, or your own numbers.
 
 Gate B: `Ready: prototype, proposal, email draft` / `Review: <what to look at, e.g. branch and files>` / `Reply in the session: deploy, or the changes you want.` Codex: `Codex device code: <code>` / `Open: <url>` / `Then reply here: done.`
 
+**Cloudflare in cloud mode.** wrangler works through the environment's network secret (injected only on `/client/v4/accounts/` paths, so Pages file uploads keep wrangler's own upload token). Create a new share project with `wrangler pages project create <name> --production-branch main --force` (plain `create` fails on this wrangler version); a name deleted minutes ago cannot be re-created right away. Never delete a Pages project: only delete a single preview deployment if asked. If a deploy still fails with `Authorization failed [8000013]`, report it with `needs_input` and wait (someone deploys from a machine without the proxy).
+
 In cloud mode the email's expiry line uses the placeholder for its language, `%%EXPIRES_ZH%%` (繁中 email) or `%%EXPIRES_EN%%` (English email), in both `.html` and `.txt`. n8n fills them with send date + 7 days at send time, sends the email after the user taps Approve, resets the share expiry and records `email.sent_at`. Stages 7 (send) and 8 belong to n8n: never send email, and do not reset the expiry yourself.
 
 ## Stages and gates
