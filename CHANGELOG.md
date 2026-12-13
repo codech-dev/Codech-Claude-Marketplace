@@ -136,6 +136,11 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 
 ## codech-project-superpower
 
+### [1.6.5] — 2026-12-13
+
+**Fixed:**
+- Cloud sessions could not upload Pages files (`Authorization failed [8000013]`): the Cloudflare network secret must be scoped to `/client/v4/accounts/`. `codech-lead-pipeline` cloud mode documents it, how to create a project (`--force`), never deleting projects, and what to do if the upload still fails; new gotcha.
+
 ### [1.6.4] — 2026-12-13
 
 **Changed:**
