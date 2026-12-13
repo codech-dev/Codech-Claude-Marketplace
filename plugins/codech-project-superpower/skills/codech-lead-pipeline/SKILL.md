@@ -89,8 +89,8 @@ Reference points the user set on earlier leads (HK clients):
 
 | Lead | Scope | User's decision |
 |---|---|---|
-| Campaign Content Hub (2026-12) | Bilingual campaign microsite | HK$8,600 incl. hosting + domain year 1 |
-| IDC Flower School (2026-12) | Bilingual school site, 10 page types, CMS | HK$11,900, 2 weeks (10 working days), 3 revision rounds, 3 months free support, optional 12-month maintenance HK$2,000 |
+| Campaign Content Hub (2026-12) | Bilingual campaign microsite | HKD 8,600 incl. hosting + domain year 1 |
+| IDC Flower School (2026-12) | Bilingual school site, 10 page types, CMS | HKD 11,900, 2 weeks (10 working days), 3 revision rounds, 3 months free support, optional 12-month maintenance HKD 2,000 |
 
 Recommend from these; say which one you anchored on.
 

@@ -136,6 +136,11 @@ Initial release. Extracted from the JY Global AI Portal proposal engagement (Q2 
 
 ## codech-project-superpower
 
+### [1.6.2] — 2026-12-13
+
+**Fixed:**
+- `codech-lead-pipeline` price table read garbled in sessions (`HK$8,600` became `HKlead/<branch>,600`): Claude Code substitutes `$1`...`$9` in SKILL.md text with the skill's arguments. Prices now written `HKD 8,600`; new gotcha "a dollar sign before a digit is swallowed".
+
 ### [1.6.1] — 2026-12-13
 
 **Added:**
