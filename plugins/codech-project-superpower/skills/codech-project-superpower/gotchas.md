@@ -780,3 +780,8 @@ CI defaults like `node-version: 20` will silently break — set it explicitly.
 
 If `.js` files snuck into the source tree, delete them: `git clean -fd src/ -e '*.ts' -e '*.tsx'`.
 
+## Skill text: a dollar sign before a digit is swallowed
+
+**Symptom:** a price in a SKILL.md such as `HK$8,600` reads `HKlead/<branch>,600` or `HK1,900` in a session.
+**Cause:** when a skill is invoked with arguments, Claude Code replaces `$1`, `$2`, ... `$9` (and `$ARGUMENTS`) in the SKILL.md text with those arguments.
+**Fix:** never write `$` directly before a digit in a SKILL.md: use `HKD 8,600` or `HK$ 8,600` (with a space). Files the skill links to (recipes, templates) are read as files and are not affected.
