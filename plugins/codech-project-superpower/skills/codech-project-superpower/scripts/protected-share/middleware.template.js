@@ -1,5 +1,6 @@
 // Cloudflare Pages middleware — generated from middleware.template.js by protect-build.mjs.
-// Expiry page, direct-prototype block, visit tracking (D1 binding "DB"), a private dashboard at /_stats,
+// Expiry page, direct-prototype block, visit tracking (D1 binding "DB"), click tracking (tracked email links
+// /go/<name> and clicks on the page, table events), a private dashboard at /_stats,
 // and an OPTIONAL password gate (HTTP Basic Auth, from codech-client-proposal) that is off unless the
 // PROPOSAL_PASSWORD Pages secret is set. Vendored from codech-mockup-design scripts/protected-share; the
 // password gate is the only change.
@@ -9,6 +10,7 @@ const SITE = __SITE__;
 const SITES = __SITES__;          // { projectName: { url, name } }
 const PAGES = __PAGES__;          // top-level paths that count as a visit
 const EXPIRED_HTML = __EXPIRED_HTML__;
+const GO = __GO__;                // { name: https URL }: tracked email links /go/<name>?r=<token> (share/tools/go.json)
 const BOT = /bot|crawl|spider|preview|facebookexternalhit|whatsapp\/|telegram|slack|linkedin|discord|skype|curl|wget|python|headless|lighthouse/i;
 const TZ = __TZ__;                // dashboard display timezone
 // Served without the password so link previews (WhatsApp, LinkedIn, email) still show the card.
@@ -37,6 +39,9 @@ export async function onRequest(ctx) {
 
   if (path === '/_t' && request.method === 'POST') return beacon(request, env);
   if (path === '/_stats' || path === '/_stats/') return stats(request, env, url, cookies);
+  // Tracked email links: record the click, then redirect. Before the password gate and the expiry page, so a
+  // WhatsApp button or a portfolio link in the email always works.
+  if (path.startsWith('/go/')) return go(ctx, url, path, cookies);
 
   const expired = Date.now() > await currentExpiry(env);
   // Optional password gate. After expiry everyone sees the expiry page instead, so no prompt.
@@ -48,8 +53,8 @@ export async function onRequest(ctx) {
 
   if (isPage && !cookies.cdx_me && env.DB) {
     const ua = request.headers.get('user-agent') || '';
-    const isBot = !ua || BOT.test(ua) || /cloudflare|amazon|google llc|microsoft corp|digitalocean/i.test((request.cf || {}).asOrganization || '');
-    const token = (url.searchParams.get('r') || cookies.cdx_r || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
+    const isBot = isBotRequest(request, ua);
+    const token = linkToken(url, cookies);
     let vid = cookies.cdx_v;
     if (!isBot) {
       visitId = crypto.randomUUID();
@@ -85,10 +90,37 @@ export async function onRequest(ctx) {
   return res;
 }
 
+// Only https destinations listed in go.json; anything else is a 404 (no open redirect).
+export function goTarget(name) {
+  const k = String(name || '').replace(/\/+$/, '');
+  const u = Object.prototype.hasOwnProperty.call(GO, k) ? GO[k] : null;
+  return typeof u === 'string' && /^https:\/\//.test(u) ? u : null;
+}
+
+async function go(ctx, url, path, cookies) {
+  const { request, env } = ctx;
+  let name = '';
+  try { name = decodeURIComponent(path.slice(4)).replace(/\/+$/, ''); } catch (_) { name = ''; }
+  const dest = goTarget(name);
+  if (!dest) return new Response('Not found', { status: 404, headers: { 'x-robots-tag': 'noindex, nofollow' } });
+  if (env.DB && !cookies.cdx_me) {
+    const ua = request.headers.get('user-agent') || '';
+    const expired = Date.now() > await currentExpiry(env);
+    ctx.waitUntil(env.DB.prepare('INSERT INTO events (id, ts, site, token, vid, visit, source, name, path, expired) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .bind(crypto.randomUUID(), Date.now(), SITE, linkToken(url, cookies), isBotRequest(request, ua) ? 'bot' : (cookies.cdx_v || ''), '', 'email', name.slice(0, 80), '/go/', expired ? 1 : 0)
+      .run().catch(() => {}));
+  }
+  return new Response(null, { status: 302, headers: { location: dest, 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } });
+}
+
 async function beacon(request, env) {
   try {
     const d = JSON.parse(await request.text());
-    if (env.DB && /^[0-9a-f-]{36}$/.test(d.v)) {
+    if (env.DB && /^[0-9a-f-]{36}$/.test(d.v) && d.c) {
+      // A click on the page (link, button or [data-track]): an event tied to this visit, at most 100 per visit.
+      await env.DB.prepare("INSERT INTO events (id, ts, site, token, vid, visit, source, name, path, expired) SELECT ?, ?, site, token, vid, id, 'page', ?, path, expired FROM visits WHERE id = ? AND vid != 'bot' AND (SELECT COUNT(*) FROM events WHERE visit = ?) < 100")
+        .bind(crypto.randomUUID(), Date.now(), String(d.c).replace(/\s+/g, ' ').trim().slice(0, 80), d.v, d.v).run();
+    } else if (env.DB && /^[0-9a-f-]{36}$/.test(d.v)) {
       await env.DB.prepare('UPDATE visits SET seconds = MAX(seconds, ?), scroll = MAX(scroll, ?), sections = ? WHERE id = ?')
         .bind(Math.min(86400, d.s | 0), Math.min(100, d.sc | 0), String(d.sec || '').replace(/[^a-z0-9,_-]/gi, '').slice(0, 300), d.v).run();
     }
@@ -122,6 +154,13 @@ async function stats(request, env, url, cookies) {
       MAX(ts) AS last, GROUP_CONCAT(DISTINCT city) AS cities, SUM(expired) AS after_expiry FROM visits WHERE vid != 'bot' GROUP BY token, site ORDER BY last DESC`).all(),
     env.DB.prepare('SELECT * FROM visits ORDER BY ts DESC LIMIT 200').all(),
   ]);
+  // Clicks (email links and page buttons). Older databases without the events table show an empty list.
+  const none = () => ({ results: [] });
+  const [actions, recentActions] = await Promise.all([
+    env.DB.prepare(`SELECT token, site, source, name, COUNT(*) AS n, MAX(ts) AS last FROM events WHERE vid != 'bot' GROUP BY token, site, source, name ORDER BY last DESC LIMIT 200`).all().catch(none),
+    env.DB.prepare('SELECT * FROM events ORDER BY ts DESC LIMIT 200').all().catch(none),
+  ]);
+  const src = (s) => (s === 'email' ? 'Email link' : 'On the page');
   const label = Object.fromEntries(links.results.map((l) => [l.token, l.label]));
   const who = (t) => (t ? (label[t] ? esc(label[t]) : `<span class="mut">unknown link ${esc(t)}</span>`) : '<span class="mut">No tracking link</span>');
   const siteName = (s) => esc(SITES[s]?.name || s);
@@ -144,6 +183,12 @@ ${created ? `<div class="new">Link for <b>${esc(created.label)}</b>: <code>${esc
 <h2>By person</h2><div class="card"><table><tr><th>Person</th><th>Site</th><th>Visits</th><th>Devices</th><th>Reading time</th><th>Max scroll</th><th>Last seen</th><th>Cities</th><th></th></tr>
 ${summary.results.map((r) => `<tr><td><b>${who(r.token)}</b></td><td>${siteName(r.site)}</td><td>${r.visits}</td><td>${r.devices}${r.devices > 1 ? ' <span class="pill warn">forwarded?</span>' : ''}</td><td>${dur(r.secs)}</td><td>${r.scroll || 0}%</td><td>${when(r.last)}</td><td>${esc(r.cities || '')}</td><td>${r.after_expiry ? '<span class="pill hot">opened after expiry</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="mut">No visits yet.</td></tr>'}</table></div>
 
+<h2>Clicks by person</h2><div class="card"><table><tr><th>Person</th><th>Site</th><th>Where</th><th>Clicked</th><th>Times</th><th>Last</th></tr>
+${actions.results.map((a) => `<tr><td><b>${who(a.token)}</b></td><td>${siteName(a.site)}</td><td>${src(a.source)}</td><td>${esc(a.name)}</td><td>${a.n}</td><td>${when(a.last)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">No clicks yet.</td></tr>'}</table></div>
+
+<h2>Recent clicks</h2><div class="card"><table><tr><th>Time</th><th>Person</th><th>Where</th><th>Clicked</th><th>Page</th></tr>
+${recentActions.results.map((a) => `<tr class="${a.vid === 'bot' ? 'bot' : ''}"><td>${when(a.ts)}</td><td>${who(a.token)}</td><td>${src(a.source)}${a.vid === 'bot' ? ' <span class="pill warn">link scanner</span>' : ''}${a.expired ? ' <span class="pill hot">expired</span>' : ''}</td><td>${esc(a.name)}</td><td>${siteName(a.site)} ${esc(a.path)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">No clicks yet.</td></tr>'}</table></div>
+
 <h2>Recent visits</h2><div class="card"><table><tr><th>Time</th><th>Person</th><th>Page</th><th>Location</th><th>Network</th><th>Device</th><th>Reading</th><th>Scroll</th><th>Sections seen</th></tr>
 ${recent.results.map((v) => `<tr class="${v.vid === 'bot' ? 'bot' : ''}"><td>${when(v.ts)}</td><td>${who(v.token)}</td><td>${siteName(v.site)} ${esc(v.path)}${v.expired ? ' <span class="pill hot">expired</span>' : ''}</td><td>${esc([v.city, v.country].filter(Boolean).join(', '))}</td><td>${esc(v.org || '')}</td><td>${esc(v.device || '')}</td><td>${dur(v.seconds)}</td><td>${v.scroll ? v.scroll + '%' : '—'}</td><td class="mut">${esc((v.sections || '').replace(/,/g, ', '))}</td></tr>`).join('') || '<tr><td colspan="9" class="mut">No visits yet.</td></tr>'}</table></div>
 
@@ -160,6 +205,8 @@ function device(ua) {
   const br = /WhatsApp/.test(ua) ? 'WhatsApp in-app' : /FBAN|FBAV|Instagram/.test(ua) ? 'Meta in-app' : /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Browser';
   return os + ' · ' + br;
 }
+function isBotRequest(request, ua) { return !ua || BOT.test(ua) || /cloudflare|amazon|google llc|microsoft corp|digitalocean/i.test((request.cf || {}).asOrganization || ''); }
+function linkToken(url, cookies) { return (url.searchParams.get('r') || cookies.cdx_r || '').replace(/[^a-z0-9]/gi, '').slice(0, 16); }
 function parseCookies(h) { return Object.fromEntries((h || '').split(';').map((c) => c.trim().split('=')).filter((p) => p[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))])); }
 function cookie(name, value, maxAge, path = '/') { return `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`; }
 function withCookies(res, list) { list.forEach((c) => res.headers.append('set-cookie', c)); return res; }

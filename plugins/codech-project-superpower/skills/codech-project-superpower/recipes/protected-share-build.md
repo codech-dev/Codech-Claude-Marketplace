@@ -25,7 +25,7 @@ Both levels include:
 | Layer | Detail |
 |---|---|
 | Expiry | After the date every page returns **410** with a bilingual 「此預覽連結已過期」 page and a WhatsApp "Request extension" button. After expiry nobody is asked for a password, they see the expiry page. |
-| Visit tracking | Per-person `?r=<token>` links; D1 rows per visit (city, ISP, device), reading time and scroll % via a beacon every 15 s, sections seen (`section[id]`). Private dashboard at `/_stats?key=…`. |
+| Visit tracking | Per-person `?r=<token>` links; D1 rows per visit (city, ISP, device), reading time and scroll % via a beacon every 15 s, sections seen (`section[id]`). Clicks: taps on links, buttons and `[data-track="Name"]` elements on tracked pages, and tracked email links `/go/<name>?r=<token>` (allow-list in `share/tools/go.json`, https only, redirect always works even after expiry), stored in D1 `events`. Private dashboard at `/_stats?key=…` (Clicks by person, Recent clicks). |
 | Copy protection | Minified HTML, obfuscated JS (`assets/app.js`), copyright meta, per-build fingerprint `ref`, `/prototype/*` pages refuse to open in their own tab. |
 | noindex | `X-Robots-Tag: noindex, nofollow` and a disallow-all `robots.txt`. |
 
@@ -38,7 +38,8 @@ The password gate lives inside the same `_middleware.js` as tracking (Pages allo
 | `build.example.mjs` | Copy to `<project>/share/tools/build.mjs`; edit CONFIG (incl. `STAGE`). Assembles the readable site (prototype → `index.html`, proposal → `proposal.html`, PDF when confirmed, images, share card), moves the prototype's inline script to `assets/app.js`, runs `protect-build.mjs`, writes `wrangler.toml`, deploys with `--deploy` |
 | `protect-build.mjs` | Compiles/minifies/obfuscates, injects the beacon, generates `functions/_middleware.js` from the template |
 | `middleware.template.js` | Expiry, tracking, `/_stats` dashboard, optional password gate (`PROPOSAL_PASSWORD` secret), `cache-control: no-store` on every HTML and PDF response (Pages' edge cache otherwise keeps a withdrawn page for days) |
-| `tracking-schema.sql` | D1 tables `visits` + `links` (one-time per account) |
+| `tracking-schema.sql` | D1 tables `visits`, `links`, `share_settings`, `events` (run again on an existing database to add new tables; all `IF NOT EXISTS`) |
+| `go.example.json` | Tracked email links: `{ "whatsapp": "https://wa.me/...", "felli": "https://felli.my" }` → `/go/<name>?r=<token>`. Copy to `share/tools/go.json` (optional) |
 | `package.json` | Build dependencies (`npm install` in `share/tools`) |
 | `sites.example.json` | Dashboard site picker + tracked-link base URLs |
 | `set-password.sh` | Turns the password gate on (you type the password) or off |
@@ -61,6 +62,7 @@ wrangler d1 execute cdx-proposal-tracking --remote --file scripts/protected-shar
 mkdir -p share/tools
 cp <skill>/scripts/protected-share/{protect-build.mjs,middleware.template.js,package.json,tracking-schema.sql,set-password.sh} share/tools/
 cp <skill>/scripts/protected-share/build.example.mjs share/tools/build.mjs      # edit CONFIG: SITE, CODE, TZ, ABOUT, D1_ID, DEFAULT_EXPIRES, PDF_NAME, TITLE, FOOTER_MARKER
+cp <skill>/scripts/protected-share/go.example.json share/tools/go.json          # edit: the email's WhatsApp + portfolio links
 cp <skill>/scripts/protected-share/sites.example.json share/tools/sites.json    # { "<SITE>": { "url": "https://<SITE>.pages.dev/", "name": "<Project> · proposal + prototype" } }
 (cd share/tools && npm install)
 printf 'deploy/\ndist/\ntools/stats-key.txt\ntools/node_modules/\n' > share/.gitignore

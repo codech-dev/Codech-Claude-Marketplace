@@ -1,9 +1,9 @@
 // Protected build for client-facing Cloudflare Pages deploys (codech-mockup-design, references/protected-share.md).
 // Usage: node protect-build.mjs --src <assembled site dir> --out <dist site dir> --expires <ISO datetime>
 //          [--ref CDX-ABC-DD-261124] [--site <pages project>] [--sites sites.json]
-//          [--wa 60139473347] [--tz Asia/Kuala_Lumpur] [--about "the website preview link"]
+//          [--wa 60139473347] [--tz Asia/Kuala_Lumpur] [--about "the website preview link"] [--go go.json]
 // Output: <out>/public (static assets) + <out>/functions/_middleware.js
-//         (expiry page, direct-prototype block, visit tracking, /_stats dashboard).
+//         (expiry page, direct-prototype block, visit + click tracking, /go/<name> email links, /_stats dashboard).
 // Site layout it expects: index.html (+ other top-level pages) and an optional prototype/ folder whose pages
 // load prototype/assets/tw.js (Tailwind config) + prototype/assets/site.css. Pages with an inline
 // tailwind.config get their own <page>.styles.css.
@@ -76,12 +76,17 @@ for (const f of htmlFiles.filter((f) => !TWJS.test(html[f]) && INLINE_CFG.test(h
 }
 
 // --- Copyright meta, fingerprint, watermark, minify ---
-// Reading-time / scroll / sections beacon for tracked pages (visit id is injected by the middleware).
+// Reading-time / scroll / sections beacon for tracked pages (visit id is injected by the middleware), plus clicks on
+// links, buttons and [data-track="Name"] elements (max 60 per page view; WhatsApp / mailto / tel / external links named).
 const BEACON = `<script>(function(){var m=document.querySelector('meta[name="cdx-visit"]');if(!m||!navigator.sendBeacon)return;var v=m.content,vis=0,last=Date.now(),on=!document.hidden,mx=0,seen={};
 function tick(){var n=Date.now();if(on)vis+=n-last;last=n}
 function sc(){var h=document.documentElement,p=Math.round((h.scrollTop+innerHeight)/h.scrollHeight*100);if(p>mx)mx=Math.min(100,p)}
 addEventListener('scroll',sc,{passive:true});sc();
 if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)seen[e.target.id]=1})},{threshold:.3});document.querySelectorAll('section[id]').forEach(function(s){io.observe(s)})}
+var nc=0,lc='',lt=0;
+document.addEventListener('click',function(e){var el=e.target&&e.target.closest?e.target.closest('[data-track],a[href],button'):null;if(!el||nc>=60)return;var n=el.getAttribute('data-track'),h=el.tagName==='A'?(el.getAttribute('href')||''):'';
+if(!n){if(/wa\.me|whatsapp/i.test(h))n='WhatsApp';else if(/^mailto:/i.test(h))n='Email link';else if(/^tel:/i.test(h))n='Phone link';else{var t=(el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,50);n=t;if(/^https?:/i.test(h)&&h.indexOf(location.host)<0){try{n=(t?t+' → ':'')+new URL(h).host}catch(_){}}if(!n)n=h.slice(0,50)}}
+if(!n)return;var w=Date.now();if(n===lc&&w-lt<1500)return;lc=n;lt=w;nc++;navigator.sendBeacon('/_t',JSON.stringify({v:v,c:n}))},true);
 function send(){tick();navigator.sendBeacon('/_t',JSON.stringify({v:v,s:Math.round(vis/1000),sc:mx,sec:Object.keys(seen).join(',')}))}
 document.addEventListener('visibilitychange',function(){tick();on=!document.hidden;if(!on)send()});addEventListener('pagehide',send);setInterval(function(){if(!document.hidden)send()},15000)})();</script>`;
 const WATERMARK ='<div aria-hidden="true" style="position:fixed;left:12px;bottom:12px;z-index:60;pointer-events:none;user-select:none;font:600 11px/1 system-ui,sans-serif;letter-spacing:.04em;color:rgba(20,33,61,.55);background:rgba(255,255,255,.75);padding:6px 9px;border-radius:999px;border:1px solid rgba(20,33,61,.12)" class="cdx-wm">Prototype © Codech Solutions · Confidential</div><style>@media (max-width:767px){.cdx-wm{bottom:84px!important}}</style>';
@@ -109,6 +114,12 @@ const expired = `<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><
 // Tracked pages = every non-prototype HTML page, as served paths ("/", "/design/").
 const trackedPaths = htmlFiles.map(rel).filter((r) => !r.startsWith('prototype/')).map((r) => '/' + r.replace(/index\.html$/, '').replace(/\.html$/, ''));
 const sites = args.sites ? JSON.parse(fs.readFileSync(path.resolve(args.sites), 'utf8')) : {};
+// Tracked email links: { "whatsapp": "https://wa.me/...", "felli": "https://felli.my" } -> /go/<name>?r=<token>
+const goLinks = args.go && fs.existsSync(path.resolve(args.go)) ? JSON.parse(fs.readFileSync(path.resolve(args.go), 'utf8')) : {};
+for (const [k, u] of Object.entries(goLinks)) {
+  if (!/^[a-z0-9-]{1,40}$/.test(k)) throw new Error('go.json: name must be a-z, 0-9 or -: ' + k);
+  if (!/^https:\/\//.test(String(u))) throw new Error('go.json: only https links: ' + k);
+}
 const template = fs.readFileSync(new URL('./middleware.template.js', import.meta.url), 'utf8');
 const middleware = template
   .replace('__EXPIRES__', `${Date.parse(EXPIRES)} /* ${new Date(Date.parse(EXPIRES)).toISOString()} */`)
@@ -116,8 +127,9 @@ const middleware = template
   .replace('__SITE__', JSON.stringify(args.site || ''))
   .replace('__SITES__', JSON.stringify(sites))
   .replace('__TZ__', JSON.stringify(TZ))
+  .replace('__GO__', () => JSON.stringify(goLinks))
   .replace('__PAGES__', JSON.stringify(trackedPaths))
   .replace('__EXPIRED_HTML__', () => JSON.stringify(expired));
 fs.mkdirSync(path.join(OUT, 'functions'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'functions', '_middleware.js'), middleware);
-console.log(`middleware: expires ${new Date(Date.parse(EXPIRES)).toISOString()}, ref ${REF}, tracking ${trackedPaths.join(' ')}`);
+console.log(`middleware: expires ${new Date(Date.parse(EXPIRES)).toISOString()}, ref ${REF}, tracking ${trackedPaths.join(' ')}, email links ${Object.keys(goLinks).map((k) => '/go/' + k).join(' ') || 'none'}`);
