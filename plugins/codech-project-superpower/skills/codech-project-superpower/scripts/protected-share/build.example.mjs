@@ -2,7 +2,8 @@
 // STAGE 'presales' (default): the interactive proposal with costing (Client_Proposal.html, codech-client-proposal anatomy), no PDF.
 // STAGE 'confirmed': the formal A4 proposal (Project_Proposal.html) + PDF download. Formal proposal stays internal until the project is confirmed.
 // codech-project-superpower · recipes/protected-share-build.md. Toolkit vendored in scripts/protected-share/.
-// Copy to <project>/share/tools/build.mjs next to protect-build.mjs, middleware.template.js, package.json, sites.json.
+// Copy to <project>/share/tools/build.mjs next to protect-build.mjs, middleware.template.js, package.json, sites.json
+// and (optional) go.json: tracked email links, see go.example.json.
 // Optional password: bash share/tools/set-password.sh <SITE> [username], then redeploy.
 // Run from anywhere:
 //   node share/tools/build.mjs                                   # build only  -> share/dist/<site>
@@ -106,7 +107,8 @@ console.log(`assembled ${fs.readdirSync(path.join(DEP, 'assets', 'img')).length}
 // 2) protected build -> share/dist/<site>/{public,functions}
 const stamp = new Date().toISOString().slice(2, 10).replace(/-/g, '');
 execFileSync('node', [path.join(TOOLS, 'protect-build.mjs'), '--src', DEP, '--out', DIST, '--ref', `CDX-${CODE}-CP-${stamp}`,
-  '--expires', EXPIRES, '--site', SITE, '--sites', path.join(TOOLS, 'sites.json'), '--tz', TZ, '--about', ABOUT], { stdio: 'inherit' });
+  '--expires', EXPIRES, '--site', SITE, '--sites', path.join(TOOLS, 'sites.json'), '--tz', TZ, '--about', ABOUT,
+  '--go', path.join(TOOLS, 'go.json')], { stdio: 'inherit' });   // go.json optional: tracked email links /go/<name>
 fs.writeFileSync(path.join(DIST, 'wrangler.toml'),
   `name = "${SITE}"\npages_build_output_dir = "public"\ncompatibility_date = "2026-11-01"\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "${D1_NAME}"\ndatabase_id = "${D1_ID}"\n`);
 
